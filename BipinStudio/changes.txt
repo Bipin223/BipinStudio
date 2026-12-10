@@ -1,3 +1,20 @@
+BIPIN STUDIO 1.4.2
+===================
+
+New
+- Added an original Bipin Studio logo: a dark rounded mark with a soft "B" and a mint node dot. It appears in the panel header next to the name and in the About card.
+- Trim, Split, Extend, Fit, Align, Sequence, and the other layer tools now auto-resolve your last clicked layer. If nothing is selected, the panel reuses the layer selection it last saw instead of asking you to click the layer again. Left-clicking empty timeline space still clears your selection, and the memory is kept per composition.
+- Shift+Sequence now builds a staircase: the sequence timing stays exactly like normal Sequence, but the first clip sits on top of the layer stack, the second one row lower, the third one row lower again. Normal Sequence is unchanged.
+
+Improved
+- The General workspace now keeps its full three-column look in contracted panels, including tall narrow panels around 480 px wide, where the precision column could previously slide under the actions column.
+- The About card is name-only: it shows the logo, "Bipin Rijal", and the GitHub profile link. The profile photo, bio, and description paragraph are removed, and the photo file is no longer shipped.
+
+Validation
+- Three-column layout verified from 300 px through 760 px wide and from 300 px tall through 800 px tall, with no column overlap, clipped action labels, or horizontal page scrolling.
+- Host behavior tested with a mocked composition: last-selection restore for trim, normal Sequence timing, and the Shift+Sequence staircase order.
+- Settings sliders, dialogs, background, motion, and About interactions re-tested with no console errors.
+
 BIPIN STUDIO 1.4.1
 ===================
 

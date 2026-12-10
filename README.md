@@ -3,7 +3,7 @@
 An After Effects CEP extension that acts as a studio panel — alignment, flow,
 layer creation, text, export, and AI tools in one place.
 
-**Version:** 1.4.1
+**Version:** 1.4.2
 **Host:** Adobe After Effects 2024+ (`AEFT [18.0, 99.9]`)
 **Extension ID:** `com.bipinstudio.panel`
 
@@ -28,11 +28,12 @@ The source lives in the [`BipinStudio/`](BipinStudio) folder.
 
 To remove it, run `Uninstall Bipin Studio - Windows.bat`.
 
-## What's new in 1.4.1
+## What's new in 1.4.2
 
-- Kept the full three-column General workspace visible in a contracted panel down to 471x321, with a compact density mode instead of clipping.
-- Gave the four Playhead actions distinct icons for Extend Left, Extend Right, Align In, and Align Out.
-- Styled Settings intensity sliders with the WinZal filled track and 14 px thumb, and kept the fill in sync while dragging.
+- Added the Bipin Studio logo to the panel header and the About card.
+- Trim and the other layer tools now reuse your last clicked layer when nothing is selected.
+- Shift+Sequence gives the same timing as normal Sequence but stacks the first clip on top, each next clip one row lower (a staircase).
+- The About card is name-only, and the General workspace keeps its three-column look in narrow and contracted panels down to 300 px wide.
 
 ## Project layout
 

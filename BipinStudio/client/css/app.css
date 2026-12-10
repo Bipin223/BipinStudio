@@ -136,7 +136,7 @@ body.scroll-left .page>*,body.scroll-left .drawer>*{direction:ltr}
 input[type=range]:focus,input[type=range]:focus-visible{outline:none!important;outline-offset:0!important;box-shadow:none!important;border-color:transparent!important}
 input[type=range]::-moz-focus-outer{border:0!important}
 
-/* 1.2.8 — continuous glass, stable tab transitions, compact work area. */
+/* 1.2.8 â€” continuous glass, stable tab transitions, compact work area. */
 :root{--glass-blur:17.9px;--glass-saturation:122%;--glass-border:.086;--glass-shadow:.198}
 .page{overflow-y:scroll;padding:10px 12px 16px;transform:translateX(8px);transition:opacity .16s ease,transform .24s var(--ease),visibility 0s linear .25s}
 .page.active{transform:translateX(0)}
@@ -165,7 +165,7 @@ input[type=range]::-moz-focus-outer{border:0!important}
 .quick-action:active{transform:scale(.96)}
 .quick-action .tool-icon{width:19px;height:19px;border:0;background:transparent}
 .quick-action .tool-icon svg{width:13px;height:13px}
-.quick-action .modifier{right:2px;top:2px;width:4px;height:4px;padding:0;border:0;border-radius:50%;font-size:0;background:var(--accent)}
+.quick-action .modifier{position:absolute;right:2px;top:2px;width:4px;height:4px;padding:0;border:0;border-radius:50%;font-size:0;background:var(--accent)}
 .tool-section{margin-top:14px}
 .section-title{margin-bottom:7px}
 .tool-grid{gap:6px}
@@ -203,7 +203,7 @@ input[type=range]::-moz-focus-outer{border:0!important}
  .quick-action{height:25px}
  .graph-layout{grid-template-columns:1fr}
 }
-/* The moving active-tab glass follows the same 0–90 intensity scale. */
+/* The moving active-tab glass follows the same 0â€“90 intensity scale. */
 .tabs .tab-glider{background:linear-gradient(145deg,rgba(255,255,255,calc(var(--glass-alpha)*.23)),rgba(var(--theme-hi-rgb),calc(var(--glass-alpha)*.18)) 52%,rgba(var(--theme-low-rgb),calc(var(--glass-alpha)*.13)));border-color:rgba(255,255,255,calc(var(--glass-border)*1.15));box-shadow:inset 0 1px 0 rgba(255,255,255,calc(var(--glass-border)*1.3)),0 8px 20px rgba(0,0,0,var(--glass-shadow)),0 0 18px rgba(var(--accent-rgb),calc(var(--glass-alpha)*.07))}
 
 
@@ -221,9 +221,9 @@ input[type=range]::-moz-focus-outer{border:0!important}
  .quick-action{height:28px}
 }
 
-/* 1.3.0 — directional quick-action icons and persistent interface scale. */
+/* 1.3.0 â€” directional quick-action icons and persistent interface scale. */
 
-/* 1.3.1 — optional Dynamic Island navigation and direct section jump. */
+/* 1.3.1 â€” optional Dynamic Island navigation and direct section jump. */
 .nav-slot{position:relative;width:46px;height:40px;display:grid;place-items:center;justify-self:center;z-index:20}
 .classic-switch{display:none}
 .dynamic-island{--island-shift:0px;position:absolute;left:50%;top:50%;width:46px;height:36px;transform:translate(calc(-50% + var(--island-shift)),-50%);border-radius:18px;overflow:hidden;color:var(--text);background:linear-gradient(145deg,rgba(25,26,29,.92),rgba(9,10,12,.88));border:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 28px rgba(0,0,0,.35),0 0 18px rgba(var(--accent-rgb),.055);-webkit-backdrop-filter:blur(18px) saturate(130%);backdrop-filter:blur(18px) saturate(130%);transition:width .42s var(--spring),transform .32s var(--ease),box-shadow .28s;will-change:width,transform}
@@ -306,7 +306,7 @@ body.nav-dynamic #app{grid-template-rows:52px minmax(0,1fr) 30px}
 body.nav-dynamic .dynamic-island:hover,body.nav-dynamic .dynamic-island.open{width:236px}
 @media(max-width:470px){body.nav-dynamic #app{grid-template-rows:48px minmax(0,1fr) 28px}body.nav-dynamic .dynamic-island:hover,body.nav-dynamic .dynamic-island.open{width:124px}}
 
-/* 1.3.2 — restore readable presets and creation labels. */
+/* 1.3.2 â€” restore readable presets and creation labels. */
 .brand strong{display:block!important}
 .brand{transition:opacity .2s ease,transform .3s var(--ease)}
 body.brand-overlap .brand{opacity:0;transform:translateX(-8px);pointer-events:none}
@@ -319,7 +319,7 @@ body.brand-overlap .brand{opacity:0;transform:translateX(-8px);pointer-events:no
  .primary-action strong{font-size:10px}
 }
 
-/* 1.3.7 — expanded Dropify grid with collapsible header search. */
+/* 1.3.7 â€” expanded Dropify grid with collapsible header search. */
 #dropifyModal{padding:5px}
 .dropify-workbench{width:min(840px,100%);height:100%;max-height:100%;padding:10px;gap:6px}
 .dropify-head{grid-template-columns:auto minmax(30px,1fr) 30px;align-items:center;gap:8px}
@@ -352,7 +352,7 @@ body.brand-overlap .brand{opacity:0;transform:translateX(-8px);pointer-events:no
 .preset-workbench .flex-section{flex:1;min-height:140px;padding:10px}
 .preset-workbench .choice-list{flex:1;max-height:none;min-height:100px;padding:4px}
 
-/* Bipin AI — compact chat, reviewable code, and provider settings. */
+/* Bipin AI â€” compact chat, reviewable code, and provider settings. */
 #geminiModal{padding:5px}
 .ai-chat-workbench{width:min(760px,100%);height:100%;max-height:100%;padding:0;overflow:hidden;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
 .ai-chat-head{min-height:47px;padding:7px 10px;display:grid;grid-template-columns:minmax(110px,1fr) auto auto 28px 28px;align-items:center;gap:7px;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(10,11,13,.18)}
@@ -368,7 +368,7 @@ body.brand-overlap .brand{opacity:0;transform:translateX(-8px);pointer-events:no
 .ai-settings-card{display:flex;flex-direction:column;gap:11px}.ai-settings-card .drawer-head{margin-bottom:2px}.ai-settings-actions{display:grid;grid-template-columns:auto auto 1fr;gap:7px}.ai-settings-actions #geminiSaveSettings{justify-self:stretch}.ai-settings-card .toggle-row{font-size:9px}
 @media(max-width:430px){.ai-chat-head{grid-template-columns:minmax(100px,1fr) auto 27px 27px}.ai-chat-status{display:none}.ai-chat-head .mini-tool-button span{display:none}.ai-mode-bar>span{display:none}.ai-mode-toggle{width:100%}.ai-mode-bar{justify-content:stretch}.ai-message{max-width:98%}.ai-settings-actions{grid-template-columns:1fr 1fr}.ai-settings-actions #geminiSaveSettings{grid-column:1/-1}}
 
-/* v1.3.13 — compact AI header, history, and in-panel legacy workbenches. */
+/* v1.3.13 â€” compact AI header, history, and in-panel legacy workbenches. */
 svg[aria-hidden="true"]{stroke-width:var(--icon-stroke,1.65);transform:scale(var(--icon-scale,1));transform-origin:center}
 .curve-handle{pointer-events:none}.curve-handle-hit{fill:rgba(255,255,255,.001);stroke:none;pointer-events:all;cursor:pointer;touch-action:none}.curve-handle-hit:active{cursor:grabbing}.curve-handle.near{r:9;filter:drop-shadow(0 0 9px rgba(var(--accent-rgb),var(--halo-alpha,.5)))}.curve-handle.dragging{r:10;filter:drop-shadow(0 0 12px rgba(var(--accent-rgb),var(--halo-alpha,.75)))}
 .dynamic-island{background:linear-gradient(145deg,rgba(25,26,29,var(--island-shell,.80)),rgba(9,10,12,var(--island-shell,.80)));border-color:var(--border-hi);-webkit-backdrop-filter:blur(var(--island-blur,23px)) saturate(145%);backdrop-filter:blur(var(--island-blur,23px)) saturate(145%)}.island-glider{background:linear-gradient(145deg,rgba(255,255,255,var(--island-glider,.20)),rgba(var(--accent-rgb),var(--island-glider-soft,.13)) 58%,rgba(255,255,255,.035));border-color:var(--border-hi);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}body.adaptive-legibility .hero-card,body.adaptive-legibility .export-hero,body.adaptive-legibility .tool-card,body.adaptive-legibility .primary-action,body.adaptive-legibility .settings-category{background-color:rgba(8,10,12,var(--card-veil,.05))}.mode.active::after,.island-current>i,.status.success i{box-shadow:0 0 10px rgba(var(--accent-rgb),var(--halo-alpha,.5))}.preset-tile.active{box-shadow:0 0 0 1px rgba(var(--accent-rgb),var(--halo-soft,.22)),0 7px 18px rgba(0,0,0,.2)}
@@ -1172,7 +1172,7 @@ textarea::-webkit-scrollbar{width:0!important;height:0!important;display:none!im
  .footer-nav{justify-self:end;margin:0}
 }
 
-@media(max-width:340px){
+@media(max-width:300px){
  .tool-card .modifier{display:none}
 }
 
@@ -1189,7 +1189,7 @@ textarea::-webkit-scrollbar{width:0!important;height:0!important;display:none!im
 
 /* Keep the three tool columns inside the panel at every width. */
 .precision-column,.general-workspace,.action-stack,.quick-panel,.quick-groups,.quick-group,.quick-grid{min-width:0}
-@media(max-width:470px){
+@media(max-width:299px){
  .general-grid{grid-template-columns:minmax(0,1fr);gap:8px}
  .precision-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;row-gap:0}
  .precision-panel>.micro-heading{grid-column:1/-1;grid-row:1}
@@ -1205,19 +1205,57 @@ textarea::-webkit-scrollbar{width:0!important;height:0!important;display:none!im
  .action-stack{grid-template-columns:repeat(2,minmax(0,1fr))}
  .quick-group[data-group="playhead"] .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(max-width:430px){
+@media(max-width:299px){
  .general-workspace{grid-template-columns:minmax(0,1fr)}
  .quick-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
  .quick-grid,.quick-group[data-group="playhead"] .quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
+/* Keep the expanded three-column arrangement when the panel is contracted
+   horizontally. The columns scale with the panel instead of stacking. */
+@media(min-width:300px) and (max-width:600px){
+ .general-grid{grid-template-columns:clamp(94px,29%,172px) minmax(0,1fr);gap:6px}
+ .general-workspace{grid-template-columns:minmax(0,1fr) clamp(90px,40%,154px);gap:6px}
+}
+@media(min-width:300px) and (max-width:470px){
+ .general-grid{gap:5px}
+ .precision-column{grid-template-columns:minmax(0,1fr)}
+ .precision-panel{display:block;width:100%;min-width:0;padding:6px;border-radius:10px}
+ .precision-panel>.micro-heading,.precision-panel>.group-label{grid-column:auto;grid-row:auto;text-align:center}
+ .precision-panel>#anchorGrid,.precision-panel>#alignGrid,.precision-panel>#flowGrid{grid-column:auto;grid-row:auto;width:auto;max-width:none;justify-self:auto}
+ .precision-panel .micro-heading{font-size:7.5px;letter-spacing:.55px;margin-bottom:4px;white-space:nowrap}
+ .precision-panel .group-label{font-size:7px;letter-spacing:.55px;margin-bottom:2px}
+ .precision-panel .align-label{margin-top:6px}
+ .anchor-grid,.align-grid,.flow-grid{gap:3px}
+ .flow-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .flow-grid>button{min-width:0}
+ .anchor-button,.align-button{height:18px;border-radius:5px}
+ .anchor-button::after{width:4px;height:4px}
+ .align-button svg{width:10px;height:10px}
+ .action-stack{gap:3px}
+ .primary-action{height:28px;min-height:28px;padding:0 7px;gap:6px;border-radius:8px}
+ .primary-action .tool-icon{width:16px;height:16px;border-radius:5px}
+ .primary-action .tool-icon svg{width:10.5px;height:10.5px}
+ .primary-action strong{font-size:9px;min-width:0}
+ .quick-panel{padding:5px;border-radius:10px}
+ .quick-panel>.micro-heading{font-size:7.5px;letter-spacing:.55px;margin-bottom:3px;white-space:nowrap}
+ .quick-groups{grid-template-columns:minmax(0,1fr);gap:3px}
+ .quick-group>span{font-size:6.5px;margin-bottom:2px}
+ .quick-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+ .quick-group[data-group="playhead"] .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .quick-grid button{height:22px;border-radius:5px}
+ .quick-grid button svg{width:11px;height:11px}
+}
+
+@media(min-width:300px) and (max-width:340px){
+ .primary-action{padding:0 6px;gap:5px}
+ .primary-action .tool-icon{width:15px;height:15px}
+ .primary-action strong{font-size:8.5px;min-width:0}
+}
+
 /* Compact tools: keep the full three-column workspace visible when the panel
    is contracted vertically. The utility sections stay below in the scroller. */
-@media(min-width:471px) and (max-width:600px){
- .general-grid{grid-template-columns:clamp(146px,28%,172px) minmax(0,1fr);gap:6px}
- .general-workspace{grid-template-columns:minmax(0,1fr) 144px;gap:6px}
-}
-@media(min-width:471px) and (max-height:430px){
+@media(min-width:341px) and (max-height:430px){
  body.nav-dynamic #app{grid-template-rows:48px minmax(0,1fr) 28px}
  .page[data-page="general"]{padding:6px 10px 8px}
  .general-grid{gap:6px}
@@ -1242,6 +1280,10 @@ textarea::-webkit-scrollbar{width:0!important;height:0!important;display:none!im
  .quick-grid button{height:25px;border-radius:6px}
  .quick-grid button svg{width:12px;height:12px}
 }
+@media(min-width:300px) and (max-width:340px) and (max-height:430px){
+ body.nav-dynamic #app{grid-template-rows:48px minmax(0,1fr) 28px}
+ .page[data-page="general"]{padding:6px 10px 8px}
+}
 
 /* WinZal-style filled settings bars. --range-fill is refreshed by app.js. */
 .settings-drawer input[type=range]{
@@ -1262,3 +1304,22 @@ textarea::-webkit-scrollbar{width:0!important;height:0!important;display:none!im
 .settings-drawer input[type=range]::-moz-range-track{height:4px;border-radius:999px;background:rgba(255,255,255,.14)}
 .settings-drawer input[type=range]::-moz-range-progress{height:4px;border-radius:999px;background:rgba(255,255,255,.64)}
 .settings-drawer input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.46)}
+
+/* Bipin Studio brand mark: header lockup and the name-only About card. */
+.brand-logo{width:24px;height:24px;display:block;flex:0 0 auto;border-radius:7px;box-shadow:0 4px 12px rgba(0,0,0,.32)}
+.settings-brand-row{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:11px;padding:12px 0 10px}
+.settings-brand-logo{width:48px;height:48px;display:block;border-radius:14px;box-shadow:0 9px 22px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08)}
+.settings-brand-row>div{min-width:0;display:grid;gap:3px}
+.settings-brand-row strong{font-size:12px;letter-spacing:-.01em}
+.settings-about-actions.single{grid-template-columns:1fr}
+@media(max-width:440px){
+ .brand-logo{width:22px;height:22px;border-radius:6px}
+ .settings-brand-row{grid-template-columns:42px minmax(0,1fr);gap:10px}
+ .settings-brand-logo{width:42px;height:42px;border-radius:12px}
+}
+
+/* Keep the three-column General workspace from underlapping when the fluid
+   left column narrows in taller panels. */
+.anchor-grid,.align-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.anchor-button,.align-button{min-width:0}
+.precision-panel{min-width:0;max-width:100%}

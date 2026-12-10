@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="7.0" ExtensionBundleId="com.bipinstudio.panel" ExtensionBundleVersion="1.4.1" ExtensionBundleName="Bipin Studio">
- <ExtensionList><Extension Id="com.bipinstudio.panel" Version="1.4.1"/></ExtensionList>
+<ExtensionManifest Version="7.0" ExtensionBundleId="com.bipinstudio.panel" ExtensionBundleVersion="1.4.2" ExtensionBundleName="Bipin Studio">
+ <ExtensionList><Extension Id="com.bipinstudio.panel" Version="1.4.2"/></ExtensionList>
  <ExecutionEnvironment><HostList><Host Name="AEFT" Version="[18.0,99.9]"/></HostList><LocaleList><Locale Code="All"/></LocaleList><RequiredRuntimeList><RequiredRuntime Name="CSXS" Version="9.0"/></RequiredRuntimeList></ExecutionEnvironment>
  <DispatchInfoList><Extension Id="com.bipinstudio.panel"><DispatchInfo><Resources><MainPath>./client/index.html</MainPath><ScriptPath>./host/BipinStudioHost.jsx</ScriptPath><CEFCommandLine><Parameter>--enable-nodejs</Parameter><Parameter>--mixed-context</Parameter></CEFCommandLine></Resources><Lifecycle><AutoVisible>true</AutoVisible></Lifecycle><UI><Type>Panel</Type><Menu>Bipin Studio</Menu><Geometry><Size><Height>640</Height><Width>480</Width></Size><MinSize><Height>480</Height><Width>300</Width></MinSize><MaxSize><Height>2000</Height><Width>2000</Width></MaxSize></Geometry></UI></DispatchInfo></Extension></DispatchInfoList>
 </ExtensionManifest>

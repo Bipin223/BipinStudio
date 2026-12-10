@@ -457,13 +457,78 @@ var BipinStudioCore = (function () {
         w.show();
     }
 
+    // The last layer selection is remembered per composition. CEP cannot ask
+    // After Effects for a "last clicked" layer after the timeline selection is
+    // cleared, so the panel polls bsRememberSelection while it is open. Every
+    // bridge action then restores that selection before running, which lets
+    // trim, split, extend, and the other layer tools auto-resolve it.
+    var bsSelectionMemory = {};
+
+    function bsRememberLayers(comp, layers) {
+        if (!comp || !layers || !layers.length) return;
+        var keep = [];
+        for (var i = 0; i < layers.length; i++) {
+            try {
+                if (layers[i] && layers[i].id !== undefined) keep.push(layers[i]);
+            } catch (eLayer) {}
+        }
+        if (keep.length) {
+            try { bsSelectionMemory["c" + comp.id] = { comp: comp, layers: keep }; } catch (eStore) {}
+        }
+    }
+
+    function bsRecalledLayers(comp) {
+        if (!comp) return null;
+        var record = null;
+        try { record = bsSelectionMemory["c" + comp.id]; } catch (eRead) {}
+        if (!record || !record.layers || !record.layers.length) return null;
+        var out = [];
+        for (var i = 0; i < record.layers.length; i++) {
+            var layer = record.layers[i];
+            try {
+                if (layer && layer.containingComp && layer.containingComp.id === comp.id && layer.index > 0) out.push(layer);
+            } catch (eLayer) {}
+        }
+        return out.length ? out : null;
+    }
+
+    function bsRestoreLastSelection(comp) {
+        if (!comp) comp = app.project && app.project.activeItem;
+        if (!comp || !(comp instanceof CompItem)) return null;
+        var current = comp.selectedLayers;
+        if (current && current.length) {
+            bsRememberLayers(comp, current);
+            return current;
+        }
+        var saved = bsRecalledLayers(comp);
+        if (!saved || !saved.length) return null;
+        for (var i = 0; i < saved.length; i++) {
+            try { saved[i].selected = true; } catch (eSelect) {}
+        }
+        return saved;
+    }
+
+    function bsRememberSelection() {
+        try {
+            var comp = app.project && app.project.activeItem;
+            if (comp && comp instanceof CompItem) {
+                var layers = comp.selectedLayers;
+                if (layers && layers.length) bsRememberLayers(comp, layers);
+            }
+        } catch (eRemember) {}
+        return bsResult(true, "");
+    }
+
     function getSelectedLayers(comp) {
         var layers = comp.selectedLayers;
-        if (!layers || layers.length === 0) {
-            alert("Select one or more layers.");
-            return null;
+        if (layers && layers.length) {
+            bsRememberLayers(comp, layers);
+            return layers;
         }
-        return layers;
+        var saved = bsRestoreLastSelection(comp);
+        if (saved && saved.length) return saved;
+        alert("Select one or more layers.");
+        return null;
     }
 
     function clearPresetPropertySelection(group) {
@@ -12360,7 +12425,7 @@ var BipinStudioCore = (function () {
                 }
                 app.endUndoGroup();
             }},
-            { txt: "SEQN", tip: "Sequence selected layers (Shift: stack order)", run: function () {
+            { txt: "SEQN", tip: "Sequence selected layers (Shift: staircase)", run: function () {
                 var comp = getActiveComp();
                 if (!comp) return;
                 var layers = getSelectedLayers(comp);
@@ -12370,23 +12435,16 @@ var BipinStudioCore = (function () {
                 }
                 app.beginUndoGroup("Sequence Layers");
                 try {
-                    // Reversed by request: normal click uses timeline order, Shift uses stack order.
-                    var useTimelineOrder = !ScriptUI.environment.keyboardState.shiftKey;
-
+                    // Timeline order is shared by both modes. Shift adds a
+                    // staircase to the layer stack after the timing is set.
                     var ordered = [];
                     for (var l = 0; l < layers.length; l++) ordered.push(layers[l]);
 
-                    if (useTimelineOrder) {
-                        // Left-to-right sequencing based on current timeline positions.
-                        ordered.sort(function (a, b) {
-                            if (a.inPoint < b.inPoint) return -1;
-                            if (a.inPoint > b.inPoint) return 1;
-                            return a.index - b.index;
-                        });
-                    } else {
-                        // Stack-order sequencing so upper layers stay upper.
-                        ordered.sort(function (a, b) { return a.index - b.index; });
-                    }
+                    ordered.sort(function (a, b) {
+                        if (a.inPoint < b.inPoint) return -1;
+                        if (a.inPoint > b.inPoint) return 1;
+                        return a.index - b.index;
+                    });
 
                     // Start sequencing from first layer's end.
                     var currentTime = ordered[0].outPoint;
@@ -12399,24 +12457,10 @@ var BipinStudioCore = (function () {
                         currentTime = layer.outPoint;
                     }
 
-                    // Match stack order to sequence order:
-                    // earliest sequenced clip sits lower, latest sits higher.
-                    var desiredTopToBottom = [];
-                    for (var d = ordered.length - 1; d >= 0; d--) desiredTopToBottom.push(ordered[d]);
-
-                    var topSelected = layers[0];
-                    for (var t = 1; t < layers.length; t++) {
-                        if (layers[t].index < topSelected.index) topSelected = layers[t];
-                    }
-
-                    try {
-                        if (desiredTopToBottom[0] !== topSelected) {
-                            desiredTopToBottom[0].moveBefore(topSelected);
+                    if (ScriptUI.environment.keyboardState.shiftKey) {
+                        for (var s = ordered.length - 1; s >= 0; s--) {
+                            try { ordered[s].moveToBeginning(); } catch (eStair) {}
                         }
-                    } catch (eMoveTop) {}
-
-                    for (var m = 1; m < desiredTopToBottom.length; m++) {
-                        try { desiredTopToBottom[m].moveAfter(desiredTopToBottom[m - 1]); } catch (eMoveStack) {}
                     }
                 } catch (e) {
                     alert("Sequence failed: " + e.toString());
@@ -13941,11 +13985,18 @@ var BipinStudioCore = (function () {
         app.beginUndoGroup("Bipin Studio — Sequence");
         try{
             var a=x.layers.slice(0), i;
-            if(stackOrder) a.sort(function(p,q){return p.index-q.index;});
-            else a.sort(function(p,q){return p.inPoint-q.inPoint || p.index-q.index;});
+            // Normal Sequence and Shift+Sequence use the same timeline order and
+            // the same start times. Shift only adds the staircase to the layer
+            // stack: first sequenced clip on top, each next clip one row lower.
+            a.sort(function(p,q){return p.inPoint-q.inPoint || p.index-q.index;});
             var t=a[0].outPoint;
             for(i=1;i<a.length;i++){a[i].startTime=t-(a[i].inPoint-a[i].startTime);t=a[i].outPoint;}
-            return bsResult(true,"Layers sequenced.");
+            if(stackOrder){
+                for(i=a.length-1;i>=0;i--){
+                    try{a[i].moveToBeginning();}catch(eMove){}
+                }
+            }
+            return bsResult(true,stackOrder?"Layers sequenced in a staircase.":"Layers sequenced.");
         }catch(e){return bsResult(false,"Sequence failed: "+e.toString());}
         finally{app.endUndoGroup();}
     }
@@ -15133,7 +15184,12 @@ var BipinStudioCore = (function () {
     function bsDispatch(req){
         req=req||{};var a=String(req.action||""),p=req.payload||{},m=req.modifiers||{};
         try{
-            if(a==="ping")return bsResult(true,"Bipin Studio ready.",{version:"1.4.1"});
+            if(a==="ping")return bsResult(true,"Bipin Studio ready.",{version:"1.4.2"});
+            if(a==="selection.remember")return bsRememberSelection();
+            // Sticky selection: if the timeline selection was cleared, put the
+            // last clicked layers back before any layer tool runs. The polling
+            // action above is excluded so the user can still deselect freely.
+            bsRestoreLastSelection();
             if(a==="anchor")return bsAnchor(p.h,p.v);
             if(a==="align")return bsAlign(p.axis);
             if(a==="null"||a==="text"||a==="adjustment"||a==="camera"||a==="solid")return bsCreate(a);

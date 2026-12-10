@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bipin Studio">
+  <defs>
+    <linearGradient id="bsBg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3b3e44"/>
+      <stop offset=".52" stop-color="#232529"/>
+      <stop offset="1" stop-color="#111214"/>
+    </linearGradient>
+    <linearGradient id="bsInk" x1="20" y1="14" x2="44" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".62" stop-color="#eceef0"/>
+      <stop offset="1" stop-color="#bfc3c9"/>
+    </linearGradient>
+    <linearGradient id="bsAccent" x1="44" y1="12" x2="56" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b9fff4"/>
+      <stop offset="1" stop-color="#3fd0b7"/>
+    </linearGradient>
+    <radialGradient id="bsGlow" cx="0" cy="0" r="1" gradientTransform="translate(46 17) rotate(90) scale(15)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#61e7d2" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#61e7d2" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="16.5" fill="url(#bsBg)" stroke="#ffffff" stroke-opacity=".16"/>
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="none" stroke="#ffffff" stroke-opacity=".05"/>
+  <circle cx="46" cy="17" r="15" fill="url(#bsGlow)"/>
+  <path d="M18 16h11.8c6.9 0 11.2 3.6 11.2 9.1 0 3.7-1.9 6.5-5.1 7.9 4 1.3 6.4 4.3 6.4 8.4C42.3 47 37.8 50 31.6 50H18V16Zm5.9 5.6v9.6h5.4c3.5 0 5.6-1.8 5.6-4.9 0-3-2.1-4.7-5.6-4.7h-5.4Zm0 15.1v11.7h6.1c3.9 0 6.2-2.2 6.2-5.9 0-3.7-2.3-5.8-6.2-5.8h-6.1Z" fill="url(#bsInk)"/>
+  <circle cx="48.5" cy="17.5" r="4.1" fill="url(#bsAccent)"/>
+  <circle cx="48.5" cy="17.5" r="4.1" fill="none" stroke="#ffffff" stroke-opacity=".48"/>
+  <path d="M15 55h34" stroke="#ffffff" stroke-opacity=".08" stroke-linecap="round"/>
+</svg>
