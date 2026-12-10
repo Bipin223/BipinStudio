@@ -15133,7 +15133,7 @@ var BipinStudioCore = (function () {
     function bsDispatch(req){
         req=req||{};var a=String(req.action||""),p=req.payload||{},m=req.modifiers||{};
         try{
-            if(a==="ping")return bsResult(true,"Bipin Studio ready.",{version:"1.4.0"});
+            if(a==="ping")return bsResult(true,"Bipin Studio ready.",{version:"1.4.1"});
             if(a==="anchor")return bsAnchor(p.h,p.v);
             if(a==="align")return bsAlign(p.axis);
             if(a==="null"||a==="text"||a==="adjustment"||a==="camera"||a==="solid")return bsCreate(a);

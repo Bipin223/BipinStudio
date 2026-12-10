@@ -1,3 +1,18 @@
+BIPIN STUDIO 1.4.1
+===================
+
+New
+- Kept the General workspace in its full three-column arrangement when the panel is contracted to a short height (321 px) and widths down to 471 px, using compact headings, rows, spacing, and tool buttons. Narrower panels still reflow to the stacked layout.
+- Gave Extend Left, Extend Right, Align In to Playhead, and Align Out to Playhead four distinct icons so their actions are readable at a glance.
+
+Improved
+- Styled every Settings intensity slider like WinZal: a 4 px filled track, neutral fill, a 14 px white thumb, and a 20 px hit area.
+- Slider fill now updates immediately when settings load and while dragging.
+
+Validation
+- Compact-workspace browser QA passed at 471x300 through 760x321 and at 260x700, with no overlap, clipped action labels, or console errors.
+- Settings slider values, fill state, and thumb styling verified at 480 px; existing settings interactions and dialogs re-tested.
+
 BIPIN STUDIO 1.4.0
 ===================
 

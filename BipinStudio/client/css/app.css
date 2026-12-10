@@ -1189,7 +1189,7 @@ textarea::-webkit-scrollbar{width:0!important;height:0!important;display:none!im
 
 /* Keep the three tool columns inside the panel at every width. */
 .precision-column,.general-workspace,.action-stack,.quick-panel,.quick-groups,.quick-group,.quick-grid{min-width:0}
-@media(max-width:520px){
+@media(max-width:470px){
  .general-grid{grid-template-columns:minmax(0,1fr);gap:8px}
  .precision-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px;row-gap:0}
  .precision-panel>.micro-heading{grid-column:1/-1;grid-row:1}
@@ -1210,3 +1210,55 @@ textarea::-webkit-scrollbar{width:0!important;height:0!important;display:none!im
  .quick-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
  .quick-grid,.quick-group[data-group="playhead"] .quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Compact tools: keep the full three-column workspace visible when the panel
+   is contracted vertically. The utility sections stay below in the scroller. */
+@media(min-width:471px) and (max-width:600px){
+ .general-grid{grid-template-columns:clamp(146px,28%,172px) minmax(0,1fr);gap:6px}
+ .general-workspace{grid-template-columns:minmax(0,1fr) 144px;gap:6px}
+}
+@media(min-width:471px) and (max-height:430px){
+ body.nav-dynamic #app{grid-template-rows:48px minmax(0,1fr) 28px}
+ .page[data-page="general"]{padding:6px 10px 8px}
+ .general-grid{gap:6px}
+ .precision-panel{padding:7px;border-radius:11px}
+ .micro-heading{font-size:8px;margin-bottom:4px;letter-spacing:.7px}
+ .group-label{font-size:7.5px;margin-bottom:2px;letter-spacing:.7px}
+ .align-label{margin-top:6px}
+ .anchor-grid,.align-grid,.flow-grid{gap:3px}
+ .anchor-button,.align-button{height:19px;border-radius:5px}
+ .anchor-button::after{width:4px;height:4px}
+ .align-button svg{width:11px;height:11px}
+ .action-stack{gap:3px}
+ .primary-action{height:29px;min-height:29px;padding:0 8px;gap:7px;border-radius:8px}
+ .primary-action .tool-icon{width:17px;height:17px;border-radius:5px}
+ .primary-action .tool-icon svg{width:11px;height:11px}
+ .primary-action strong{font-size:9.5px}
+ .quick-panel{padding:5px 6px;border-radius:10px}
+ .quick-panel>.micro-heading{font-size:8px;margin-bottom:3px}
+ .quick-groups{gap:3px}
+ .quick-group>span{font-size:7px;margin-bottom:2px}
+ .quick-grid{gap:3px}
+ .quick-grid button{height:25px;border-radius:6px}
+ .quick-grid button svg{width:12px;height:12px}
+}
+
+/* WinZal-style filled settings bars. --range-fill is refreshed by app.js. */
+.settings-drawer input[type=range]{
+ height:20px!important;
+ border-radius:999px;
+ background-color:transparent;
+ background-image:linear-gradient(90deg,rgba(255,255,255,.64) 0 var(--range-fill,50%),rgba(255,255,255,.14) var(--range-fill,50%) 100%)!important;
+ background-size:100% 4px;
+ background-position:center;
+ background-repeat:no-repeat;
+}
+.settings-drawer input[type=range]::-webkit-slider-thumb{
+ width:14px;height:14px;
+ background:linear-gradient(145deg,#fff,#d7d9dd);
+ border:0;
+ box-shadow:0 1px 4px rgba(0,0,0,.46);
+}
+.settings-drawer input[type=range]::-moz-range-track{height:4px;border-radius:999px;background:rgba(255,255,255,.14)}
+.settings-drawer input[type=range]::-moz-range-progress{height:4px;border-radius:999px;background:rgba(255,255,255,.64)}
+.settings-drawer input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.46)}
