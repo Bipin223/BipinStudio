@@ -1,0 +1,40 @@
+BIPIN STUDIO 1.3.13
+===================
+
+New
+- Added local Bipin AI chat history with up to 12 saved chats, New Chat, reopen, delete, and clear-all controls. API keys are never stored in chat records.
+- Added integrated panel workbenches for Font Tools, Number Counter, Missing Footage, Freeze Frame, MP3 extraction, and FLAC-to-WAV conversion.
+- Added clean-room Shape Morph with two-path preflight, native path keyframes, optional easing, trail copies, sliced copies, duration controls, and target visibility control.
+- Added a native Text Animator workbench with character/word/line selectors, reveal-in/out direction, duration, position, opacity, scale, rotation, tracking, and easing controls.
+- Added a clean-room VR Workspace that builds organized 2D or 3D edit compositions plus a 2:1 output composition, camera/null options, guides, workspace reopening, refresh, and deletion.
+- Expanded Font Tools with source filtering, selected-style pickup, style cloning, keyed text, locked-layer handling, nested comps, selected-only mode, auto-scale, preflight, presets, kerning, caps, tracking, leading, fill, and stroke controls.
+- Restored Font Loop as a visible utility card and a prominent Font Tools action. It opens the preserved system-font picker, creates the Font Index slider, and supports keyframed font changes; Shift+Font Tools remains available.
+
+Improved
+- Moved Code / Ask beside the active AI provider badge and increased usable chat space.
+- Prevented horizontal chat/code scrolling and reduced chat scrollbar width.
+- Removed Dynamic Island dragging, kept it centered, and reduced its expanded width with symmetric spacing so it does not cover the search controls.
+- Kept Dynamic Island navigation labels visible at narrow widths, moved Export to the third position and AI to the fourth, and retained smooth hover opening and closing without bounce effects.
+- Reduced the Bipin AI and Quick Export hero cards to compact summaries with smaller icons, shorter copy, and tighter actions.
+- Moved the General page Back to Top control into a bottom-right floating button that appears only after scrolling; kept the down shortcut in place.
+- Improved Dynamic Island label and icon clarity without changing its established size, order, or hover behavior.
+- Fixed AI history deletion and clear-all so deleted active chats do not reappear; New Chat still saves the previous conversation before resetting.
+- Split Motion and Updates into separate Settings cards and added a curator profile with photo, biography, GitHub profile, and repository links.
+- Added an Export hero icon, renamed remaining Video labels to Export, and aligned the Graph shortcuts so up/down navigation sits below the curve values while Easy Ease and Stretch Keys sit directly below Apply Curve.
+- Expanded each Motion Graph handle’s invisible pointer radius to 18 px while preserving the original visible size and drag behavior; added a subtle proximity halo without reducing background-image visibility.
+- Added a persistent Icon optical weight slider in Color & Layout, adjustable from 1.10 to 2.40 without changing icon dimensions.
+- Added Settings controls for adaptive text veil, text readability, border clarity, icon optical size, Dynamic Island frost, active halo intensity, and the Motion Graph handle control radius.
+- Added in-panel progress and result messaging for the migrated utilities.
+- Repaired Extend Right so it reveals content trimmed from the selected layer’s right edge up to the playhead while preserving its left edge and start position; locked or source-limited layers are reported in-panel.
+- Anchored Trim Left and Trim Right so text, shape, and footage layers keep their start position and opposite edge while trimming; the playhead must be inside the layer.
+- Renamed the general utility label from TRACK to Track and added a Close button beside Freeze selected.
+- Added an independent left-edge T/G/V/A navigation rail. Its compact letter tabs stay clear of the Anchor controls, each tab expands individually on hover, and a short hover dwell switches sections without changing the Dynamic Island.
+- Preserved Shift+Font Tools for the legacy Font Loop workflow.
+
+Validation
+- JavaScript and JSX syntax checks passed.
+- Duplicate HTML ID and route consistency checks passed.
+- Responsive browser QA passed at 520x515, 560x610, and 390x610, including the Shape Morph, Text Animator, and VR Workspace modals.
+
+Note
+- Final host-side behavior should be smoke-tested in the target After Effects version because Adobe's host runtime is not available in the build environment.
