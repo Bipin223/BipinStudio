@@ -8,48 +8,26 @@
 <div id="ambient" aria-hidden="true"><div class="orb one"></div><div class="orb two"></div><div class="orb three"></div></div>
 <div id="app">
 <header class="topbar">
-  <button class="brand" data-open="about" aria-label="About Bipin Studio"><span class="brand-mark"><img src="assets/br-logo.png" alt=""></span><strong>Bipin Studio</strong></button>
+  <div class="brand" aria-label="Bipin Studio"><strong>Bipin Studio</strong></div>
   <div class="nav-slot">
-    <nav class="mode-switch classic-switch" aria-label="Quick sections">
-      <button class="mode active" data-tab-target="general" data-tip="General tools"><span data-icon="wrench"></span></button>
-      <button class="mode" data-tab-target="keyframes" data-tip="Graph and keyframes"><span data-icon="curve"></span></button>
-      <button class="mode" data-tab-target="video" data-tip="Export tools"><span data-icon="media"></span></button>
-    </nav>
     <nav class="dynamic-island" id="dynamicIsland" aria-label="Dynamic Island navigation">
       <button class="island-current" id="islandCurrent" aria-label="Open navigation"><span class="island-current-icon"></span><i></i></button>
       <div class="island-options">
         <i class="island-glider" aria-hidden="true"></i>
-        <button class="active" data-tab-target="general"><span data-icon="wrench"></span><b>Tools</b></button>
-        <button data-tab-target="keyframes"><span data-icon="curve"></span><b>Graph</b></button>
-        <button data-tab-target="video"><span data-icon="media"></span><b>Export</b></button>
-        <button data-tab-target="ai"><span data-icon="ai"></span><b>AI</b></button>
+        <button class="active" data-tab-target="general" aria-label="Tools"><span data-icon="wrench"></span></button>
+        <button data-tab-target="keyframes" aria-label="Graph"><span data-icon="curve"></span></button>
+        <button data-tab-target="video" aria-label="Export"><span data-icon="media"></span></button>
+        <button data-tab-target="ai" aria-label="AI"><span data-icon="ai"></span></button>
       </div>
     </nav>
   </div>
   <div class="top-actions">
     <button class="icon-button" id="searchButton" data-tip="Search tools" aria-label="Search"><span data-icon="search"></span></button>
-    <button class="icon-button" id="helpButton" data-tip="Help" aria-label="Help"><span data-icon="help"></span></button>
     <button class="icon-button" id="settingsButton" data-tip="Appearance and settings" aria-label="Settings"><span data-icon="settings"></span></button>
   </div>
 </header>
-<nav class="hover-sidebar" id="hoverSidebar" aria-label="Quick section navigation">
-  <button class="sidebar-orb" id="sidebarOrb" type="button" aria-label="Open section navigation" aria-expanded="false">
-    <span class="sidebar-orb-icon" data-icon="spark"></span><i aria-hidden="true"></i>
-  </button>
-  <div class="sidebar-orbit">
-    <button class="active" type="button" data-sidebar-target="general" aria-label="General tools"><span data-icon="wrench"></span><b>Tools</b></button>
-    <button type="button" data-sidebar-target="keyframes" aria-label="Graph and keyframes"><span data-icon="curve"></span><b>Graph</b></button>
-    <button type="button" data-sidebar-target="video" aria-label="Export tools"><span data-icon="media"></span><b>Export</b></button>
-    <button type="button" data-sidebar-target="ai" aria-label="AI processing"><span data-icon="ai"></span><b>AI</b></button>
-  </div>
-</nav>
-<nav class="tabs" aria-label="Tool categories">
-  <button class="tab active" data-tab="general">General Tools</button>
-  <button class="tab" data-tab="keyframes">Keyframes</button>
-  <button class="tab" data-tab="video">Export</button>
-  <button class="tab" data-tab="ai">AI Processing</button>
-  <i class="tab-glider" aria-hidden="true"></i>
-</nav>
+<!-- old hover rail removed: section buttons now live as a row in the footer -->
+<div class="tab-strip-hidden" hidden></div>
 <main id="content">
 <section class="page active" data-page="general">
   <div class="general-grid">
@@ -60,6 +38,11 @@
         <div class="anchor-grid" id="anchorGrid" aria-label="Anchor point placement"></div>
         <label class="group-label align-label">Align</label>
         <div class="align-grid" id="alignGrid"></div>
+        <label class="group-label align-label">Flow</label>
+        <div class="flow-grid" id="flowGrid">
+          <button class="align-button" data-action="timeremap" data-tip="Clean up - removes dead frames and evens the flow (hold: choose what to clean)" aria-label="Clean up dead frames"><span data-icon="timeremap"></span></button>
+          <button class="align-button" data-action="twixtor" data-tip="Twixtor - Classic ramp (hold: choose ramp preset)" aria-label="Twixtor"><span data-icon="twixtor"></span></button>
+        </div>
       </aside>
       <button class="section-jump glass-card" id="jumpToUtilities" data-tip="Jump to creation and utilities" aria-label="Jump to creation and utilities"><span data-icon="arrowDown"></span></button>
     </div>
@@ -82,117 +65,143 @@
       <div class="graph-wrap">
         <svg id="easeGraph" viewBox="0 0 320 320" role="img" aria-label="Interactive cubic Bézier easing graph">
           <defs><linearGradient id="curveGradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="var(--accent-soft)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs>
-          <rect class="graph-bg" x="16" y="16" width="288" height="288" rx="14"/>
-          <g class="graph-grid"></g><path class="linear-line" d="M32 288 L288 32"/>
+          <rect class="graph-bg" x="4" y="32" width="256" height="256" rx="14"/>
+          <g class="graph-grid"></g><path class="linear-line" d="M20 272 L244 48"/>
           <path id="handleLineA" class="handle-line"/><path id="handleLineB" class="handle-line"/>
           <path id="curvePath" class="curve-path"/>
-          <circle class="anchor-point" cx="32" cy="288" r="5"/><circle class="anchor-point" cx="288" cy="32" r="5"/>
+          <circle class="anchor-point" cx="20" cy="272" r="5"/><circle class="anchor-point" cx="244" cy="48" r="5"/>
           <circle id="handleA" class="curve-handle" r="8" tabindex="0"/><circle id="handleB" class="curve-handle" r="8" tabindex="0"/>
           <circle id="handleAHit" class="curve-handle-hit" r="18"/><circle id="handleBHit" class="curve-handle-hit" r="18"/>
         </svg>
         <div class="graph-float-tools"><button id="graphReset" data-tip="Reset"><span data-icon="reset"></span></button><button id="graphPreview" data-tip="Preview motion"><span data-icon="play"></span></button></div>
       </div>
       <div class="curve-controls">
-        <div class="curve-values" id="curveValues"></div>
         <button class="apply-button" id="graphApply"><span>Apply Curve</span><span data-icon="arrow"></span></button>
+        <button class="curve-transfer" id="importPresets"><span data-icon="download"></span><span>Import</span></button>
+        <button class="curve-transfer" id="exportPresets"><span data-icon="upload"></span><span>Export</span></button>
       </div>
       <div class="graph-quick-row">
-        <div class="graph-jump-actions">
-          <button class="section-jump glass-card" id="graphJumpTop" data-tip="Jump to graph top" aria-label="Jump to graph top"><span data-icon="arrowUp"></span></button>
-          <button class="section-jump glass-card" id="graphJumpOperations" data-tip="Jump to keyframe operations" aria-label="Jump to keyframe operations"><span data-icon="arrowDown"></span></button>
-        </div>
-        <div class="graph-key-actions">
-          <button class="graph-quick-action" data-action="ease" data-tip="Ease selected keyframes"><span data-icon="ease"></span><b>Easy Ease</b></button>
-          <button class="graph-quick-action" data-action="stretch" data-tip="Stretch keys to layer bounds · Shift: Eased only"><span data-icon="stretch"></span><b>Stretch Keys</b></button>
+        <div class="graph-icon-actions">
+          <button class="align-button" data-action="twixtor" data-tip="Twixtor - apply configured animation" aria-label="Twixtor"><span data-icon="twixtor"></span></button>
+          <button class="align-button" data-action="timeremap" data-tip="Per-frame Remap - removes dead frames and evens the flow" aria-label="Per-frame Remap"><span data-icon="timeremap"></span></button>
+          <button class="align-button" data-action="freeze" data-tip="Freeze Frame - duplicate or split and freeze" aria-label="Freeze Frame"><span data-icon="freeze"></span></button>
         </div>
       </div>
     </article>
     <aside class="preset-card glass-card">
-      <div class="card-head"><div><span class="eyebrow">Library</span><h2>Curve Presets</h2></div><button class="mini-icon" id="savePreset" data-tip="Save current curve"><span data-icon="star"></span></button></div>
+      <div class="card-head"><div><span class="eyebrow">Library</span><h2>Curve Presets</h2></div><button class="mini-icon" id="savePreset" data-tip="Save current curve" aria-label="Save current curve"><span data-icon="star"></span></button></div>
+      <div class="segmented preset-tabs" id="presetTabs"><button class="active" data-preset-tab="standard">Standard</button><button data-preset-tab="saved">Saved</button></div>
       <div class="preset-grid" id="presetGrid"></div>
-      <div class="preset-footer"><button id="importPresets"><span data-icon="download"></span>Import</button><button id="exportPresets"><span data-icon="upload"></span>Export</button></div>
     </aside>
   </div>
-  <section class="tool-section"><div class="section-title"><span>Keyframe operations</span><i></i></div><div class="tool-grid" id="keyframeTools"></div></section>
+  <!-- keyframe operations section removed - those tools live as icons on the Graph card and the Tools precision row -->
 </section>
 <section class="page" data-page="ai">
   <article class="hero-card glass-card"><div class="hero-icon"><span data-icon="ai"></span></div><div class="hero-copy"><span class="eyebrow">Bipin AI</span><h2>Create with Bipin AI</h2><p>Ask for guidance or build reviewable After Effects actions.</p><button class="accent-action" data-action="gemini">Open AI <span data-icon="arrow"></span></button></div></article>
   <section class="tool-section"><div class="section-title"><span>Supporting tools</span><i></i></div><div class="tool-grid" id="aiTools"></div></section>
 </section>
-<section class="page" data-page="video">
-  <article class="export-hero glass-card"><div class="hero-icon export-hero-icon"><span data-icon="export"></span></div><div class="export-hero-copy"><span class="eyebrow">Quick export</span><h2>Quick Export</h2><p>Render with format, quality and subtitle controls.</p></div><button class="accent-action" data-action="export">Open Export <span data-icon="arrow"></span></button></article>
-  <section class="tool-section"><div class="section-title"><span>Audio &amp; captions</span><i></i></div><div class="tool-grid" id="videoTools"></div></section>
+<section class="page" data-page="video">  <article class="export-hero glass-card"><div class="hero-icon export-hero-icon"><span data-icon="export"></span></div><div class="export-hero-copy"><span class="eyebrow">Quick export</span><h2>Quick Export</h2><p>Render with format, quality and subtitle controls.</p></div><button class="accent-action" data-action="export">Open Export <span data-icon="arrow"></span></button></article>
+  <section class="tool-section"><div class="section-title"><span>Export tools</span><i></i></div><div class="tool-grid" id="videoTools"></div></section>
 </section>
 </main>
 <button class="floating-page-up glass-card" id="jumpToTop" data-tip="Back to top" aria-label="Back to top"><span data-icon="arrowUp"></span></button>
-<footer><div class="status"><i></i><span id="statusText">Ready</span></div><span>Bipin Studio Beta 1.3.13</span></footer>
+<footer><div class="status"><i></i><span id="statusText">Ready</span></div><div class="footer-nav" id="footerNav" role="navigation" aria-label="Section navigation"><button class="active" type="button" data-sidebar-target="general" data-tip="Tools" aria-label="General tools"><span data-icon="wrench"></span></button><button type="button" data-sidebar-target="keyframes" data-tip="Graph" aria-label="Graph and keyframes"><span data-icon="curve"></span></button><button type="button" data-sidebar-target="video" data-tip="Export" aria-label="Export tools"><span data-icon="media"></span></button><button type="button" data-sidebar-target="ai" data-tip="Bipin AI" aria-label="AI processing"><span data-icon="ai"></span></button></div><span class="footer-version">Bipin Studio 1.4.0</span></footer>
 </div>
 <div id="scrim"></div>
-<aside class="drawer" id="settingsDrawer" aria-hidden="true">
- <div class="drawer-head"><div><span class="eyebrow">Personalize</span><h2>Appearance</h2></div><button class="close-button" data-close="settings"><span data-icon="close"></span></button></div>
- <section class="settings-category open">
-  <button class="settings-category-head" type="button"><span><i data-icon="image"></i><b>Background &amp; Glass</b></span><i data-icon="chevronDown"></i></button>
-  <div class="settings-category-body">
-   <div class="setting-group"><label>Background image</label><div class="file-row"><button id="chooseBackground">Choose image</button><button class="secondary" id="clearBackground">Clear</button><input type="file" id="backgroundInput" accept="image/*" hidden></div></div>
-   <div class="setting-group"><label>Blur intensity <output id="blurOutput">24</output></label><input id="blurRange" type="range" min="0" max="48" value="24"></div>
-   <div class="setting-group"><label>Image visibility <output id="imageOutput">54</output></label><input id="imageRange" type="range" min="0" max="100" value="54"></div>
-   <div class="setting-group"><label>Glass intensity <output id="glassOutput">64</output></label><input id="glassRange" type="range" min="0" max="90" value="64"></div>
-   <div class="setting-group"><label class="toggle-row"><span>Adaptive text veil</span><input id="adaptiveVeilToggle" type="checkbox" checked><i></i></label></div>
-   <div class="setting-group"><label>Text readability <output id="readabilityOutput">42</output></label><input id="readabilityRange" type="range" min="0" max="100" value="42"></div>
-   <div class="setting-group"><label>Border clarity <output id="borderClarityOutput">45</output></label><input id="borderClarityRange" type="range" min="0" max="100" value="45"></div>
+<aside class="drawer settings-drawer" id="settingsDrawer" aria-hidden="true">
+ <div class="drawer-head settings-head">
+  <div><span class="eyebrow">Personalize</span><h2>Settings</h2></div>
+  <button class="close-button" data-close="settings" aria-label="Close settings"><span data-icon="close"></span></button>
+ </div>
+ <div class="settings-shell">
+  <nav class="settings-nav" aria-label="Settings pages">
+   <button class="settings-nav-item active" type="button" data-settings-page="background"><span data-icon="image"></span><b>Background</b><small>Image &amp; glass</small></button>
+   <button class="settings-nav-item" type="button" data-settings-page="motion"><span data-icon="curve"></span><b>Motion</b><small>Fit &amp; animation</small></button>
+   <button class="settings-nav-item" type="button" data-settings-page="about"><span data-icon="download"></span><b>About</b><small>Updates</small></button>
+  </nav>
+  <div class="settings-panels">
+   <section class="settings-panel active" data-settings-panel="background" aria-label="Background and glass">
+    <div class="settings-card">
+     <div class="settings-card-head"><span>Background image</span><output id="backgroundStatus">Default gradient</output></div>
+     <div class="background-preview" id="backgroundPreview"><span class="background-preview-hint">Ambient gradient</span></div>
+     <div class="file-row background-actions"><button id="chooseBackground">Choose image</button><button class="secondary" id="clearBackground">Clear</button><input type="file" id="backgroundInput" accept="image/*" hidden></div>
+    </div>
+    <div class="settings-card">
+     <div class="setting-group"><label>Image opacity <output id="imageOutput">54%</output></label><input id="imageRange" type="range" min="0" max="100" value="54"></div>
+     <div class="setting-group"><label class="toggle-row"><span><b>Image visibility</b><small>Show the background image behind the panel.</small></span><input id="imageVisibleToggle" type="checkbox" checked><i></i></label></div>
+     <div class="setting-group"><label>Blur intensity <output id="blurOutput">24</output></label><input id="blurRange" type="range" min="0" max="48" value="24"></div>
+    </div>
+    <div class="settings-card">
+     <div class="setting-group"><label>Glass intensity <output id="glassOutput">64</output></label><input id="glassRange" type="range" min="0" max="90" value="64"></div>
+     <div class="setting-group"><label class="toggle-row"><span><b>Liquid glass</b><small>Use the soft moving glass treatment.</small></span><input id="liquidGlassToggle" type="checkbox" checked><i></i></label></div>
+     <div class="setting-group"><label>Glass transparency <output id="liquidOutput">30</output></label><input id="liquidRange" type="range" min="0" max="100" value="30"></div>
+     <div class="setting-group"><label class="toggle-row"><span><b>Adaptive text veil</b><small>Keeps text readable over bright images.</small></span><input id="adaptiveVeilToggle" type="checkbox" checked><i></i></label></div>
+     <div class="setting-group"><label>Text readability <output id="readabilityOutput">42</output></label><input id="readabilityRange" type="range" min="0" max="100" value="42"></div>
+     <div class="setting-group"><label>Border clarity <output id="borderClarityOutput">45</output></label><input id="borderClarityRange" type="range" min="0" max="100" value="45"></div>
+    </div>
+   </section>
+   <section class="settings-panel" data-settings-panel="motion" aria-label="Motion settings">
+    <div class="settings-card">
+     <div class="setting-group"><label>Text tracking</label><div class="number-row"><label>Start<input id="trackStart" type="number" value="10"></label><label>End<input id="trackEnd" type="number" value="0"></label><label>Gap<input id="trackGap" type="number" value="60" min="1"></label></div></div>
+     <div class="setting-group"><label>Curve handle control radius <output id="handleRadiusOutput">18</output></label><input id="handleRadiusRange" type="range" min="12" max="26" step="1" value="18"></div>
+     <div class="setting-group"><label class="toggle-row"><span><b>Enhanced motion</b><small>Springy transitions and animated gliders.</small></span><input id="motionToggle" type="checkbox" checked><i></i></label></div>
+    </div>
+    <div class="settings-card">
+     <div class="setting-group"><label>Fit to playhead · normal-speed portion <output id="fitPctOutput">40%</output></label><input id="fitPctRange" type="range" min="0" max="80" step="5" value="40">
+      <div class="fit-graph" id="fitGraph">
+       <svg viewBox="0 0 300 84">
+        <defs><linearGradient id="fitGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--accent-soft)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs>
+        <path class="fg-grid" d="M14 16 H286"/><text class="fg-axis" x="3" y="19">100%</text>
+        <path class="fg-grid" d="M14 66 H286"/><text class="fg-axis" x="3" y="69">0%</text>
+        <path class="fg-split" id="fgSplit" d="M152 8 V74"/><text class="fg-split-label" id="fgSplitLbl" x="157" y="12">slowdown starts</text>
+        <path class="fg-fill" id="fgFill" d=""/><path class="fg-curve" id="fgCurve" d=""/>
+        <text class="fg-axis" x="14" y="81">in-point</text><text class="fg-axis" x="286" y="81" text-anchor="end">playhead</text>
+       </svg>
+       <div class="fit-graph-foot"><span>starts <b>100%</b></span><span>ends <b id="fgEnd">29%</b></span><span class="fg-note">preview · computed per clip on click</span></div>
+      </div>
+     </div>
+     <div class="setting-group"><label>Fit to playhead · in-between frames</label><div class="segmented fit-smooth-seg"><button data-fit-smooth="off">Off</button><button class="active" data-fit-smooth="pixel">Pixel Motion</button><button data-fit-smooth="twixtor">Twixtor</button></div></div>
+     <div class="setting-group"><label class="toggle-row"><span><b>Snap fit out-point to playhead</b><small>Land the fit exactly on the playhead.</small></span><input id="fitSnapToggle" type="checkbox" checked><i></i></label></div>
+    </div>
+   </section>
+   <section class="settings-panel" data-settings-panel="about" aria-label="Updates and about">
+    <div class="settings-card">
+     <div class="settings-update-block">
+      <span><b>Update Center</b><small>Check, verify, install, or restore Bipin Studio releases.</small></span>
+      <button class="full-button" id="updateCenterButton">Open Update Center</button>
+     </div>
+    </div>
+    <div class="settings-card settings-about-card">
+     <div class="settings-curator">
+      <img src="assets/bipin-rizal.png" alt="Bipin Rijal">
+      <div><span class="eyebrow">Creator &amp; Curator</span><strong>Bipin Rijal</strong><small>BCA student and creative-tool builder based in Itahari, Sunsari.</small></div>
+     </div>
+     <p class="settings-curator-copy">Specialized in practical After Effects utilities, workflow automation, and accessible creative software.</p>
+     <div class="settings-about-actions"><a href="https://github.com/Bipin223" target="_blank">GitHub Profile</a></div>
+    </div>
+   </section>
   </div>
- </section>
- <section class="settings-category">
-  <button class="settings-category-head" type="button"><span><i data-icon="palette"></i><b>Color &amp; Layout</b></span><i data-icon="chevronDown"></i></button>
-  <div class="settings-category-body">
-   <div class="setting-group"><label>Accent</label><div class="segmented"><button class="active" data-accent-mode="auto">From image</button><button data-accent-mode="manual">Manual</button></div><input id="accentPicker" type="color" value="#67d8ce"></div>
-   <div class="setting-group"><label>Icon optical weight <output id="iconStrokeOutput">1.65</output></label><input id="iconStrokeRange" type="range" min="1.10" max="2.40" step="0.05" value="1.65"></div>
-   <div class="setting-group"><label>Icon optical size <output id="iconScaleOutput">100%</output></label><input id="iconScaleRange" type="range" min="85" max="115" step="1" value="100"></div>
-   <div class="setting-group"><label>Dynamic Island frost <output id="islandFrostOutput">70</output></label><input id="islandFrostRange" type="range" min="0" max="100" value="70"></div>
-   <div class="setting-group"><label>Active halo <output id="haloIntensityOutput">55</output></label><input id="haloIntensityRange" type="range" min="0" max="100" value="55"></div>
-   <div class="setting-group"><label>Manual palettes</label><div class="palette-presets" id="palettePresets">
-   <button data-palette="graphite" style="--swatch-a:#d5d8dd;--swatch-b:#555b64"><i></i><span>Graphite</span></button>
-   <button data-palette="caffeine" style="--swatch-a:#e1b477;--swatch-b:#624531"><i></i><span>Caffeine</span></button>
-   <button data-palette="brownish" style="--swatch-a:#c58b68;--swatch-b:#523a30"><i></i><span>Brownish</span></button>
-   <button data-palette="reddish" style="--swatch-a:#ed817a;--swatch-b:#632f38"><i></i><span>Reddish</span></button>
-   <button data-palette="bluish" style="--swatch-a:#78b8f2;--swatch-b:#304f79"><i></i><span>Bluish</span></button>
-   <button data-palette="violet" style="--swatch-a:#ad94ee;--swatch-b:#4d3e78"><i></i><span>Violet</span></button>
-   <button data-palette="forest" style="--swatch-a:#79c2a2;--swatch-b:#294f43"><i></i><span>Forest</span></button>
-   <button data-palette="amber" style="--swatch-a:#efbd62;--swatch-b:#67491f"><i></i><span>Amber</span></button>
-   </div></div>
-   <div class="setting-group"><label>Tool layout</label><div class="segmented"><button class="active" data-layout-mode="standard">Standard</button><button data-layout-mode="cards">Cards</button></div></div>
-   <div class="setting-group"><label>Navigation</label><div class="segmented"><button data-nav-mode="classic">Classic</button><button class="active" data-nav-mode="dynamic">Dynamic Island</button></div></div>
-   <div class="setting-group"><label>Scrollbar side</label><div class="segmented"><button class="active" data-scroll-side="right">Right</button><button data-scroll-side="left">Left</button></div></div>
-  </div>
- </section>
- <section class="settings-category">
-  <button class="settings-category-head" type="button"><span><i data-icon="settings"></i><b>Motion</b></span><i data-icon="chevronDown"></i></button>
-  <div class="settings-category-body">
-   <div class="setting-group"><label>Text tracking</label><div class="number-row"><label>Start<input id="trackStart" type="number" value="10"></label><label>End<input id="trackEnd" type="number" value="0"></label><label>Gap<input id="trackGap" type="number" value="60" min="1"></label></div></div>
-   <div class="setting-group"><label>Curve handle control radius <output id="handleRadiusOutput">18</output></label><input id="handleRadiusRange" type="range" min="12" max="26" step="1" value="18"></div>
-   <div class="setting-group"><label class="toggle-row"><span>Enhanced motion</span><input id="motionToggle" type="checkbox" checked><i></i></label></div>
-   <button class="full-button" data-action="settings">Open Twixtor, Trim &amp; Cleanup Settings</button>
-  </div>
- </section>
- <section class="settings-category">
-  <button class="settings-category-head" type="button"><span><i data-icon="download"></i><b>Updates &amp; About</b></span><i data-icon="chevronDown"></i></button>
-  <div class="settings-category-body">
-   <div class="settings-update-block">
-    <span><b>Update Center</b><small>Check, verify, install, or restore Bipin Studio releases.</small></span>
-    <button class="full-button" id="updateCenterButton">Open Update Center</button>
-   </div>
-   <div class="settings-curator">
-    <img src="assets/bipin-rizal.png" alt="Bipin Rijal">
-    <div><span class="eyebrow">Creator &amp; Curator</span><strong>Bipin Rijal</strong><small>BCA student and creative-tool builder based in Itahari, Sunsari.</small></div>
-   </div>
-   <p class="settings-curator-copy">Specialized in practical After Effects utilities, workflow automation, and accessible creative software.</p>
-   <div class="settings-about-actions"><button id="settingsAboutButton">Full About</button><a href="https://github.com/Bipin223" target="_blank">GitHub Profile</a></div>
-  </div>
- </section>
+ </div>
 </aside>
 <div class="modal" id="searchModal" aria-hidden="true"><div class="modal-card search-card"><div class="search-box"><span data-icon="search"></span><input id="searchInput" placeholder="Search all tools…" autocomplete="off"><kbd>Esc</kbd></div><div id="searchResults"></div></div></div>
-<div class="modal" id="helpModal" aria-hidden="true"><div class="modal-card"><div class="drawer-head"><div><span class="eyebrow">Bipin Studio</span><h2>Quick help</h2></div><button class="close-button" data-close="help"><span data-icon="close"></span></button></div><div class="help-copy"><p>Select a composition and the layers or keyframes you want to affect. Hover any control for its description.</p><div class="shortcut-row"><kbd>Shift</kbd><span>Alternate action on supported tools</span></div><div class="shortcut-row"><kbd>Ctrl/⌘ K</kbd><span>Search all tools</span></div><div class="shortcut-row"><kbd>Esc</kbd><span>Close the current overlay</span></div></div></div></div>
-<div class="modal" id="aboutModal" aria-hidden="true"><div class="modal-card about-card"><div class="creator-portrait"><img src="assets/bipin-rizal.png" alt="Bipin Rijal"></div><h2>Bipin Rijal</h2><p class="creator-role">Creator &amp; Curator</p><p class="creator-description">BCA student and creative-tool builder from Itahari, Sunsari, specializing in practical After Effects utilities, workflow automation, and accessible creative software.</p><div class="about-links"><a class="repo-link" href="https://github.com/Bipin223" target="_blank">GitHub Profile</a><a class="repo-link" href="https://github.com/Bipin223/BipinStudio" target="_blank">Bipin Studio Repository</a></div><button class="full-button" data-close="about">Done</button></div></div>
+<!-- About window removed by request - the flower pfp now serves as the brand mark -->
+<!-- flower avatar now uses inline SVG clipPaths inside the About card -->
+<div class="modal" id="twixtorModal" aria-hidden="true">
+  <div class="modal-card compact-modal">
+    <div class="drawer-head"><div><span class="eyebrow">Twixtor</span><h2>Ramp preset</h2></div><button class="close-button" data-close="twixtor"><span data-icon="close"></span></button></div>
+    <div class="twix-presets" id="twixtorPresets">
+      <button class="twix-preset" data-twix="classic"><b>Classic ramp</b><span>200% fast &#8594; 44% slow &#8594; 200% fast</span></button>
+      <button class="twix-preset" data-twix="wuwa"><b>WuWa deep</b><span>200% fast &#8594; 18% slow &#8594; 200% fast</span></button>
+      <button class="twix-preset" data-twix="ultra"><b>Ultra slow-mo</b><span>150% fast &#8594; 10% slow &#8594; 150% fast</span></button>
+    </div>
+    <div class="twix-custom">
+      <label>Fast %<input id="twixFast" type="number" min="20" max="800" value="200"></label>
+      <label>Slow %<input id="twixSlow" type="number" min="5" max="200" value="44"></label>
+      <label>Hold gap<input id="twixGap" type="number" min="1" max="60" value="4"></label>
+      <button id="twixApplyCustom">Use custom</button>
+    </div>
+  </div>
+</div>
 <div class="modal workbench-modal" id="geminiModal" aria-hidden="true">
   <div class="modal-card ai-chat-workbench">
     <header class="ai-chat-head">
@@ -200,23 +209,24 @@
       <span class="ai-chat-status" id="aiChatStatus">Ready</span>
       <button class="mini-icon ai-history-open" id="aiHistoryButton" data-tip="Chat history" aria-label="Chat history">↺</button>
       <button class="mini-tool-button" id="aiNewChat" data-tip="Start a new chat">＋ <span>New Chat</span></button>
-      <button class="mini-icon" id="geminiSettingsButton" data-tip="AI settings"><span data-icon="settings"></span></button>
+      <button class="mini-icon" id="geminiSettingsButton" data-tip="AI settings"><span data-icon="ai"></span></button>
       <button class="close-button" data-close="gemini"><span data-icon="close"></span></button>
     </header>
     <main class="ai-chat-messages" id="aiMessages">
       <div class="ai-empty-state" id="aiEmptyState">
-        <span class="ai-empty-icon" data-icon="ai"></span>
-        <h3>Build inside After Effects</h3>
-        <p>Describe an animation, layer edit, expression, effect, or workflow.</p>
-        <button class="ai-example" data-ai-example="Create a smooth bounce animation on the selected layer">Smooth bounce on selected layer <b>→</b></button>
-        <button class="ai-example" data-ai-example="Scale the selected layer from 100% to 120% over two seconds with smooth easing">Scale 100% to 120% with easing <b>→</b></button>
+        <span class="ai-empty-line">Ask anything or describe an After Effects action</span>
+        <div class="ai-empty-chips">
+          <button class="ai-example" data-ai-example="Create a smooth bounce animation on the selected layer">Smooth bounce</button>
+          <button class="ai-example" data-ai-example="Scale the selected layer from 100% to 120% over two seconds with smooth easing">Scale 100% → 120%</button>
+        </div>
+        <span class="ai-empty-hint">Generated actions stay reviewable before they run</span>
       </div>
       <div class="ai-message-list" id="aiMessageList"></div>
       <div class="ai-typing" id="aiTyping"><span>Generating</span><i></i><i></i><i></i></div>
     </main>
     <footer class="ai-composer">
       <textarea id="geminiPrompt" placeholder="Ask Bipin AI to create something…" rows="1"></textarea>
-      <button id="geminiGenerateButton" aria-label="Send"><span data-icon="upload"></span></button>
+      <button id="geminiGenerateButton" aria-label="Send"><span data-icon="arrowUp"></span></button>
     </footer>
   </div>
 </div>
@@ -230,9 +240,11 @@
 <div class="modal" id="geminiSettingsModal" aria-hidden="true">
   <div class="modal-card compact-modal ai-settings-card">
     <div class="drawer-head"><div><span class="eyebrow">Bipin AI</span><h2>Provider settings</h2></div><button class="close-button" data-close="geminiSettings"><span data-icon="close"></span></button></div>
-    <label class="field-label">Provider<select id="aiProvider"><option value="groq">Groq</option><option value="gemini">Google Gemini</option></select></label>
+    <label class="field-label">Provider<select id="aiProvider"><option value="groq">Groq</option><option value="gemini">Google Gemini</option><option value="custom">Custom (OpenAI-compatible)</option></select></label>
+    <label class="field-label" id="aiBaseUrlRow" hidden>Base URL<input id="aiBaseUrl" type="text" autocomplete="off" placeholder="https://api.example.com/v1"></label>
     <label class="field-label">API key<div class="input-action"><input id="geminiApiKey" type="password" autocomplete="off"><button id="aiToggleKey">Show</button></div></label>
-    <label class="field-label">Model<input id="geminiModel" value="openai/gpt-oss-20b"></label>
+    <label class="field-label" id="aiModelRow">Model<input id="geminiModel" value="openai/gpt-oss-20b"></label>
+    <label class="field-label" id="aiTierRow" hidden>Model tier<select id="aiModelTier"><option value="veryhigh">Very high</option><option value="high" selected>High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
     <label class="toggle-row"><span>Include After Effects context</span><input id="aiIncludeContext" type="checkbox" checked><i></i></label>
     <label class="toggle-row"><span>Auto-run generated code</span><input id="aiAutoRun" type="checkbox"><i></i></label>
     <span class="inline-status" id="geminiKeyState">No saved API key</span>
@@ -282,66 +294,79 @@
     <button class="full-button primary" id="diagnosticRescan">Rescan</button>
   </div>
 </div>
-<div class="modal workbench-modal" id="toolSettingsModal" aria-hidden="true">
-  <div class="modal-card workbench-card settings-workbench">
-    <div class="drawer-head"><div><span class="eyebrow">Tool configuration</span><h2>Twixtor, Trim &amp; Cleanup</h2></div><button class="close-button" data-close="toolSettings"><span data-icon="close"></span></button></div>
-    <section class="internal-settings-section">
-      <h3>Twixtor Pro</h3>
-      <div class="form-grid">
-        <label class="field-label">Frame rate<input id="tsFrameRate" type="number" step="0.001"></label>
-        <label class="field-label">Speed %<input id="tsSpeed" type="number"></label>
-        <label class="field-label">Keys 1–4<input id="tsKey14" type="number"></label>
-        <label class="field-label">Keys 2–3<input id="tsKey23" type="number"></label>
-        <label class="field-label">Frame gap<input id="tsFrameGap" type="number" min="1"></label>
-        <label class="field-label">Trim frames each side<input id="tsTrimFrames" type="number" min="1"></label>
-      </div>
-      <div class="check-grid compact-checks">
-        <label><input id="tsCustom" type="checkbox">Custom keyframe animation</label>
-        <label><input id="tsStart" type="checkbox">Keys at start</label>
-        <label><input id="tsEnd" type="checkbox">Keys at end</label>
-      </div>
-    </section>
-    <section class="internal-settings-section">
-      <h3>Cleanup Selected</h3>
-      <label class="field-label">Delete mode<select id="tsDeleteMode"><option>Keys Only</option><option>Keys + Reset Values</option></select></label>
-      <div class="check-grid" id="cleanupChecks">
-        <label><input data-cleanup="position" type="checkbox">Position</label>
-        <label><input data-cleanup="parenting" type="checkbox">Parenting</label>
-        <label><input data-cleanup="scale" type="checkbox">Scale</label>
-        <label><input data-cleanup="trackMatte" type="checkbox">Track Matte</label>
-        <label><input data-cleanup="rotation" type="checkbox">Rotation</label>
-        <label><input data-cleanup="timeRemap" type="checkbox">Time Remap</label>
-        <label><input data-cleanup="opacity" type="checkbox">Opacity</label>
-        <label><input data-cleanup="motionTrackers" type="checkbox">Motion Trackers</label>
-        <label><input data-cleanup="anchorPoint" type="checkbox">Anchor Point</label>
-        <label><input data-cleanup="textAnimators" type="checkbox">Text Animators</label>
-        <label><input data-cleanup="effects" type="checkbox">Effects</label>
-        <label><input data-cleanup="trackingAmount" type="checkbox">Tracking Amount</label>
-        <label><input data-cleanup="expression" type="checkbox">Expression</label>
-      </div>
-    </section>
-    <div class="workbench-row"><button class="secondary compact-button" id="toolSettingsDefaults">Restore defaults</button><button class="primary compact-button" id="toolSettingsSave">Save settings</button></div>
+<div class="modal" id="cleanupModal" aria-hidden="true">
+  <div class="modal-card compact-modal">
+    <div class="drawer-head"><div><span class="eyebrow">Cleanup</span><h2>What to remove</h2></div><button class="close-button" data-close="cleanup"><span data-icon="close"></span></button></div>
+    <label class="field-label">Delete mode<select id="tsDeleteMode"><option>Keys Only</option><option>Keys + Reset Values</option></select></label>
+    <div class="check-grid" id="cleanupChecks">
+      <label><input data-cleanup="position" type="checkbox">Position</label>
+      <label><input data-cleanup="parenting" type="checkbox">Parenting</label>
+      <label><input data-cleanup="scale" type="checkbox">Scale</label>
+      <label><input data-cleanup="trackMatte" type="checkbox">Track Matte</label>
+      <label><input data-cleanup="rotation" type="checkbox">Rotation</label>
+      <label><input data-cleanup="timeRemap" type="checkbox">Time Remap</label>
+      <label><input data-cleanup="opacity" type="checkbox">Opacity</label>
+      <label><input data-cleanup="motionTrackers" type="checkbox">Motion Trackers</label>
+      <label><input data-cleanup="anchorPoint" type="checkbox">Anchor Point</label>
+      <label><input data-cleanup="textAnimators" type="checkbox">Text Animators</label>
+      <label><input data-cleanup="effects" type="checkbox">Effects</label>
+      <label><input data-cleanup="trackingAmount" type="checkbox">Tracking Amount</label>
+      <label><input data-cleanup="expression" type="checkbox">Expression</label>
+    </div>
+    <div class="workbench-row"><button class="secondary compact-button" id="toolSettingsDefaults">Restore defaults</button><button class="primary compact-button" id="toolSettingsSave">Save</button></div>
   </div>
 </div>
 <div class="modal workbench-modal" id="exportModal" aria-hidden="true">
   <div class="modal-card workbench-card export-workbench">
     <div class="drawer-head"><div><span class="eyebrow">Export</span><h2>Quick Export</h2></div><button class="close-button" data-close="export"><span data-icon="close"></span></button></div>
-    <div class="form-grid">
-      <label class="field-label">Source<select id="exportSource"><option value="composition">Active composition</option><option value="layer">Selected video layer</option></select></label>
-      <label class="field-label">Preset<select id="exportPreset"><option value="custom">Custom</option><option value="youtube1080">YouTube 1080p</option><option value="youtube4k">YouTube 4K</option><option value="vertical">Social Vertical</option><option value="tablet">Tablet Balanced</option><option value="small">Small File</option><option value="high">High Quality</option></select></label>
-      <label class="field-label">Format<select id="exportFormat"><option value="mp4">H.264 MP4</option><option value="hevc_mp4">HEVC/H.265 MP4</option><option value="av1_mp4">AV1 MP4</option><option value="av1_webm">AV1 WebM</option><option value="mp3">MP3 audio</option><option value="wav">WAV audio</option></select></label>
-      <label class="field-label" id="exportQualityField">CRF quality<select id="exportQuality"><option value="small">Small file</option><option value="balanced" selected>Balanced</option><option value="high">High quality</option></select></label>
-      <label class="field-label" id="exportRateField">Rate control<select id="exportRate"><option value="bitrate">Target bitrate</option><option value="crf">CRF quality</option></select></label>
-      <label class="field-label">Resolution<select id="exportResolution"><option value="same">Same as composition</option><option value="720">720p</option><option value="1080">1080p</option><option value="1440">1440p</option><option value="4k">4K</option><option value="vertical">Vertical 1080 × 1920</option></select></label>
-      <label class="field-label">Frame rate<select id="exportFps"><option value="0">Same as composition</option><option>24</option><option>25</option><option>30</option><option>50</option><option>60</option></select></label>
-      <label class="field-label" id="exportVideoBitrateField">Target bitrate<input id="exportVideoBitrate" type="number" min="1" value="20000"><span>kbps</span></label>
-      <label class="field-label" id="exportMaxBitrateField">Maximum bitrate<input id="exportMaxBitrate" type="number" min="1" value="30000"><span>kbps</span></label>
-      <div class="export-rate-hint span-2" id="exportRateHint"></div>
-      <label class="field-label">Audio bitrate<input id="exportAudioBitrate" type="number" min="1" value="192"><span>kbps</span></label>
-      <label class="field-label span-2">Output<div class="input-action"><input id="exportOutput" type="text"><button id="exportBrowseOutput">Browse</button></div></label>
-      <label class="field-label span-2">SRT subtitles<div class="input-action"><input id="exportSubtitle" type="text" placeholder="Optional .srt file"><button id="exportBrowseSubtitle">Choose</button></div></label>
+        <div class="export-chips" id="exportChips">
+      <button type="button" data-export-preset="web1080">Web 1080p</button>
+      <button type="button" data-export-preset="web4k">Web 4K</button>
+      <button type="button" data-export-preset="vertical">Vertical</button>
+      <button type="button" data-export-preset="small">Small file</button>
+      <button type="button" data-export-preset="hevcHigh">HEVC High</button>
+      <button type="button" data-export-preset="audioMp3">Audio only</button>
     </div>
-    <div class="workbench-row">
+    <div class="export-grid">
+      <div class="export-card">
+        <div class="export-card-title">Target</div>
+        <label class="field-label">Source<select id="exportSource"><option value="composition">Active composition</option><option value="layer">Selected video layer</option></select></label>
+        <div class="field-label">Format<div class="segmented export-seg" id="exportFormatSeg"><button type="button" data-export-format="mp4" class="active">H.264</button><button type="button" data-export-format="hevc_mp4">HEVC</button><button type="button" data-export-format="av1_mp4">AV1</button><button type="button" data-export-format="mp3">MP3</button><button type="button" data-export-format="wav">WAV</button></div></div>
+        <select id="exportFormat" hidden><option value="mp4">H.264 MP4</option><option value="hevc_mp4">HEVC/H.265 MP4</option><option value="av1_mp4">AV1 MP4</option><option value="av1_webm">AV1 WebM</option><option value="mp3">MP3 audio</option><option value="wav">WAV audio</option></select>
+      </div>
+      <div class="export-card" id="exportQualityCard">
+        <div class="export-card-title">Quality</div>
+        <div class="segmented export-seg" id="exportRateSeg"><button type="button" data-export-rate="crf">Quality</button><button type="button" data-export-rate="bitrate" class="active">Bitrate</button></div>
+        <select id="exportRate" hidden><option value="bitrate" selected>Target bitrate</option><option value="crf">CRF quality</option></select>
+        <div id="exportCrfWrap" hidden>
+          <label class="export-crf-label">CRF <output id="exportCrfOut">23</output></label>
+          <input id="exportCrf" type="range" min="14" max="34" step="1" value="23">
+          <div class="export-hint" id="exportCrfHint">Balanced — lower CRF means better quality and a bigger file.</div>
+        </div>
+      </div>
+      <div class="export-card">
+        <div class="export-card-title">Video</div>
+        <label class="field-label">Resolution<select id="exportResolution"><option value="same">Same as composition</option><option value="720">720p</option><option value="1080">1080p</option><option value="1440">1440p</option><option value="4k">4K</option><option value="vertical">Vertical 1080 x 1920</option></select></label>
+        <label class="field-label">Frame rate<select id="exportFps"><option value="0">Same as composition</option><option>24</option><option>25</option><option>30</option><option>50</option><option>60</option></select></label>
+        <div id="exportBitrateBlock">
+          <label class="field-label">Video bitrate<select id="exportVideoBitrateSelect"><option value="5000">5 Mbps</option><option value="10000">10 Mbps</option><option value="20000" selected>20 Mbps (default)</option><option value="30000">30 Mbps</option><option value="40000">40 Mbps</option><option value="60000">60 Mbps</option><option value="100000">100 Mbps</option><option value="custom">Custom&#8230;</option></select></label>
+          <label class="field-label" id="exportVideoBitrateCustomWrap" hidden>Custom rate<input id="exportVideoBitrate" type="number" min="1" value="20000"><span>kbps</span></label>
+          <label class="field-label">Max bitrate<input id="exportMaxBitrate" type="number" min="1" value="30000"><span>kbps</span></label>
+        </div>
+        <label class="field-label">Audio bitrate<input id="exportAudioBitrate" type="number" min="1" value="192"><span>kbps</span></label>
+      </div>
+      <div class="export-card">
+        <div class="export-card-title">Output</div>
+        <label class="field-label">Save to<div class="input-action"><input id="exportOutput" type="text"><button type="button" id="exportBrowseOutput">Browse</button></div></label>
+        <label class="field-label">SRT subtitles<div class="input-action"><input id="exportSubtitle" type="text" placeholder="Optional .srt file"><button type="button" id="exportBrowseSubtitle">Choose</button></div></label>
+      </div>
+    </div>
+    <div class="export-twixtor" id="exportTwixtor" hidden>
+      <span id="exportTwixtorText"></span>
+      <label class="toggle-row"><span>Draft export — disable Twixtor</span><input id="exportDraft" type="checkbox"><i></i></label>
+    </div>
+    
+<div class="workbench-row">
       <span id="exportSummary" class="inline-status">Ready</span>
       <button class="primary compact-button" id="exportRunButton">Export</button>
     </div>
@@ -405,7 +430,7 @@
     <div class="workbench-row"><button class="secondary compact-button" id="fastPasteClear" disabled>Clear</button><span class="button-cluster"><button class="secondary compact-button" id="fastPasteImport" disabled>Import to Bin</button><button class="primary compact-button" id="fastPasteAddComp" disabled>Add to Comp</button></span></div>
   </div>
 </div>
-<div class="modal" id="updateModal" aria-hidden="true"><div class="modal-card update-card"><div class="drawer-head"><div><span class="eyebrow">Bipin Studio</span><h2>Update Center</h2></div><button class="close-button" data-close="update"><span data-icon="close"></span></button></div><div class="version-panel"><div><small>Installed</small><strong id="installedVersion">1.3.13</strong></div><div class="update-state" id="updateState"><i></i><span>Not checked</span></div></div><div class="update-config locked" id="updateConfig"><label>GitHub repository owner<input id="repoOwner" value="Bipin223" readonly></label><label>Repository name<input id="repoName" value="BipinStudio" readonly></label><p>Official verified update source: github.com/Bipin223/BipinStudio</p></div><div class="update-row"><label>Channel<select id="updateChannel"><option value="stable">Stable</option><option value="beta">Beta</option></select></label><label class="toggle-row"><span>Check on launch</span><input id="autoUpdateCheck" type="checkbox" checked><i></i></label></div><div class="release-box" id="releaseBox"><span class="eyebrow">Latest release</span><h3 id="releaseVersion">—</h3><p id="releaseNotes">Check GitHub for an available release.</p></div><div class="update-progress" id="updateProgress"><i></i></div><div class="update-actions"><button id="reloadInterface">Reload Interface</button><button id="checkUpdate">Check Now</button><button class="primary" id="downloadUpdate" disabled>Download Update</button></div><button class="rollback-button" id="rollbackUpdate">Restore Previous Version</button><p class="update-footnote">Updates are verified with a matching <b>.sha256</b> release asset. Installation is applied after After Effects closes.</p></div></div>
+<div class="modal" id="updateModal" aria-hidden="true"><div class="modal-card update-card"><div class="drawer-head"><div><span class="eyebrow">Bipin Studio</span><h2>Update Center</h2></div><button class="close-button" data-close="update"><span data-icon="close"></span></button></div><div class="version-panel"><div><small>Installed</small><strong id="installedVersion">1.4.0</strong></div><div class="update-state" id="updateState"><i></i><span>Not checked</span></div></div><div class="update-config locked" id="updateConfig"><label>GitHub repository owner<input id="repoOwner" value="Bipin223" readonly></label><label>Repository name<input id="repoName" value="BipinStudio" readonly></label><p>Official verified update source: github.com/Bipin223/BipinStudio</p></div><div class="update-row"><label>Channel<select id="updateChannel"><option value="stable">Stable</option><option value="beta">Beta</option></select></label><label class="toggle-row"><span>Check on launch</span><input id="autoUpdateCheck" type="checkbox" checked><i></i></label></div><div class="release-box" id="releaseBox"><span class="eyebrow">Latest release</span><h3 id="releaseVersion">—</h3><p id="releaseNotes">Check GitHub for an available release.</p></div><div class="update-progress" id="updateProgress"><i></i></div><div class="update-actions"><button id="reloadInterface">Reload Interface</button><button id="checkUpdate">Check Now</button><button class="primary" id="downloadUpdate" disabled>Download Update</button></div><button class="rollback-button" id="rollbackUpdate">Restore Previous Version</button><p class="update-footnote">Updates are verified with a matching <b>.sha256</b> release asset. Installation is applied after After Effects closes.</p></div></div>
 <div id="tooltip" role="tooltip"></div><div id="toast" aria-live="polite"></div>
 <script src="js/app.js"></script>
 </body></html>

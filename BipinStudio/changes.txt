@@ -1,4 +1,4 @@
-BIPIN STUDIO 1.3.13
+BIPIN STUDIO 1.4.0
 ===================
 
 New
@@ -9,6 +9,8 @@ New
 - Added a clean-room VR Workspace that builds organized 2D or 3D edit compositions plus a 2:1 output composition, camera/null options, guides, workspace reopening, refresh, and deletion.
 - Expanded Font Tools with source filtering, selected-style pickup, style cloning, keyed text, locked-layer handling, nested comps, selected-only mode, auto-scale, preflight, presets, kerning, caps, tracking, leading, fill, and stroke controls.
 - Restored Font Loop as a visible utility card and a prominent Font Tools action. It opens the preserved system-font picker, creates the Font Index slider, and supports keyframed font changes; Shift+Font Tools remains available.
+- Rebuilt Settings as a two-pane menu with Background, Motion, and About pages, a background image preview, and separate image opacity and visibility controls.
+- Made the General workspace responsive so Anchor, Align, Flow, primary actions, and quick actions reflow instead of overlapping at panel widths down to 260 px.
 
 Improved
 - Moved Code / Ask beside the active AI provider badge and increased usable chat space.
@@ -31,9 +33,16 @@ Improved
 - Added an independent left-edge T/G/V/A navigation rail. Its compact letter tabs stay clear of the Anchor controls, each tab expands individually on hover, and a short hover dwell switches sections without changing the Dynamic Island.
 - Preserved Shift+Font Tools for the legacy Font Loop workflow.
 
+Fixed
+- Removed collisions between the General tool panels, footer status, and footer navigation when the panel is resized.
+- Kept Settings navigation labels, card headers, and fit-to-playhead options readable at very narrow widths.
+- Hid tool shortcut badges on the narrowest panels so they never cover tool names.
+
 Validation
 - JavaScript and JSX syntax checks passed.
 - Duplicate HTML ID and route consistency checks passed.
+- Responsive browser QA passed from 260x700 to 760x760 for the main workspace and Settings drawer, with zero console errors.
+- Settings interactions verified for page switching, opacity and visibility persistence, fit controls, and the Update Center.
 - Responsive browser QA passed at 520x515, 560x610, and 390x610, including the Shape Morph, Text Animator, and VR Workspace modals.
 
 Note

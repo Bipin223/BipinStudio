@@ -3,7 +3,7 @@
 An After Effects CEP extension that acts as a studio panel — alignment, flow,
 layer creation, text, export, and AI tools in one place.
 
-**Version:** 1.3.13
+**Version:** 1.4.0
 **Host:** Adobe After Effects 2024+ (`AEFT [18.0, 99.9]`)
 **Extension ID:** `com.bipinstudio.panel`
 
@@ -28,6 +28,12 @@ The source lives in the [`BipinStudio/`](BipinStudio) folder.
 
 To remove it, run `Uninstall Bipin Studio - Windows.bat`.
 
+## What's new in 1.4.0
+
+- Rebuilt Settings as a two-pane menu with Background, Motion, and About pages.
+- Added a background image preview plus separate image opacity and visibility controls.
+- Made the tool workspace reflow cleanly when the panel is resized, with no overlapping controls.
+
 ## Project layout
 
 ```
@@ -37,8 +43,8 @@ BipinStudio/
     index.html                 panel UI
     css/app.css                panel styles
     js/app.js                  panel logic
-    assets/                    logo + author image
-    fonts/                     Poppins
+    assets/                    author image
+    fonts/                     Inter (variable)
   host/
     BipinStudioHost.jsx        ExtendScript host (AE-side API)
   release-tools/

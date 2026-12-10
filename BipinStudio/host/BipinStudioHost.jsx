@@ -493,67 +493,6 @@ var BipinStudioCore = (function () {
         }
     }
 
-    function selectPropertiesForAnimationPreset(layer) {
-        if (!layer) return 0;
-        var selectedCount = 0;
-
-        function visit(group, isEffectGroup) {
-            if (!group) return;
-            var isLeaf = false;
-            try { isLeaf = (group.propertyType === PropertyType.PROPERTY); } catch (eLeaf) {}
-
-            if (isLeaf) {
-                try {
-                    if (group.canVaryOverTime && group.numKeys !== undefined && group.numKeys > 0) {
-                        group.selected = true;
-                        selectedCount++;
-                    }
-                } catch (eKeyed) {}
-                return;
-            }
-
-            var n = 0;
-            try { n = group.numProperties || 0; } catch (eCount) {}
-            for (var i = 1; i <= n; i++) {
-                var child = null;
-                try { child = group.property(i); } catch (eProp) { child = null; }
-                if (!child) continue;
-
-                // Selecting an effect group tells AE to include the complete
-                // effect, including unkeyed values, in the animation preset.
-                if (isEffectGroup) {
-                    try { child.selected = true; selectedCount++; } catch (eEffectSelect) {}
-                }
-                visit(child, false);
-            }
-        }
-
-        try {
-            var effects = layer.property("ADBE Effect Parade");
-            visit(effects, true);
-        } catch (eEffects) {}
-
-        try {
-            var transforms = layer.property("ADBE Transform Group");
-            visit(transforms, false);
-        } catch (eTransform) {}
-
-        // Include keyed properties from other layer groups, such as text
-        // animators, masks, and audio controls.
-        try {
-            for (var i = 1; i <= layer.numProperties; i++) {
-                var group = layer.property(i);
-                if (!group) continue;
-                var name = "";
-                try { name = String(group.matchName || ""); } catch (eName) {}
-                if (name === "ADBE Effect Parade" || name === "ADBE Transform Group") continue;
-                visit(group, false);
-            }
-        } catch (eOtherGroups) {}
-
-        return selectedCount;
-    }
-
     function getPresetEffectChoices(layers) {
         var choices = [];
         if (!layers) return choices;
@@ -1327,21 +1266,6 @@ var BipinStudioCore = (function () {
         return props;
     }
 
-    function forSelectedProperties(layers, fn) {
-        var count = 0;
-        for (var i = 0; i < layers.length; i++) {
-            var props = layers[i].selectedProperties;
-            for (var p = 0; p < props.length; p++) {
-                var prop = props[p];
-                if (prop && prop.canVaryOverTime) {
-                    fn(prop);
-                    count++;
-                }
-            }
-        }
-        return count;
-    }
-
     function cloneSimpleArray(arr) {
         if (!arr || !(arr instanceof Array)) return arr;
         var out = [];
@@ -1461,6 +1385,14 @@ var BipinStudioCore = (function () {
                     stretchIndices.push(i);
                 }
             }
+        } else if (options.visibleOnly) {
+            var epsV = 0.000001;
+            for (i = 1; i <= keyCount; i++) {
+                var ktV = 0;
+                try { ktV = prop.keyTime(i); } catch (eV) { continue; }
+                if (ktV >= layer.inPoint - epsV && ktV <= layer.outPoint + epsV) stretchIndices.push(i);
+            }
+            if (stretchIndices.length < 2) return false;
         } else if (forceSelectedOnly) {
             for (i = 0; i < selectedKeyIndices.length; i++) stretchIndices.push(selectedKeyIndices[i]);
         } else {
@@ -2033,27 +1965,6 @@ var BipinStudioCore = (function () {
             } catch (eAddSolidItemToComp) {}
         }
         return null;
-    }
-
-    function solidColorFromPreset(name) {
-        var map = {
-            "Black": [0, 0, 0],
-            "White": [1, 1, 1],
-            "Red": [1, 0, 0],
-            "Green": [0, 1, 0],
-            "Blue": [0, 0, 1],
-            "Yellow": [1, 1, 0],
-            "Cyan": [0, 1, 1],
-            "Magenta": [1, 0, 1],
-            "Orange": [1, 0.5, 0],
-            "Purple": [0.5, 0, 1],
-            "Pink": [1, 0.3, 0.7],
-            "Gray": [0.5, 0.5, 0.5],
-            "Red+Blue": [0.5, 0.0, 0.5],
-            "Blue+Green": [0.0, 0.5, 0.5],
-            "Red+Green": [0.5, 0.5, 0.0]
-        };
-        return map[name] ? map[name] : [0, 0, 0];
     }
 
     var MP3_SETTINGS_SECTION = "VideoToAudio";
@@ -3899,7 +3810,8 @@ var BipinStudioCore = (function () {
                 addKeyframesAtEnd: true,
                 key14: 200,
                 key23: 44,
-                frameGap: 4
+                frameGap: 4,
+                motionEstimator: 4
             },
             playheadTrim: {
                 framesEachSide: 10
@@ -4080,9 +3992,39 @@ var BipinStudioCore = (function () {
         var eff = getOrAddTwixtorEffect(layer);
         if (!eff) return { ok: false, reason: "Twixtor effect not found/installed." };
 
+        // Quality settings per RE:Vision docs + editor guides:
+        // 1) Input: Frame Rate MUST match the source (the classic quality
+        //    killer is a wrong frame rate - auto-detect from the layer).
         var frameRateProp = findPropertyByNameTokens(eff, ["frame", "rate"]);
         if (frameRateProp) {
-            try { frameRateProp.setValue(parseNumberOrDefault(tw.frameRate, 23.976)); } catch (e1) {}
+            var srcFps = 0;
+            try {
+                if (layer.source && layer.source.frameDuration > 0) {
+                    srcFps = 1 / layer.source.frameDuration;
+                }
+            } catch (eSrcFps) {}
+            if (!(srcFps > 0)) {
+                try { srcFps = 1 / Math.max(comp.frameDuration, 0.000001); } catch (eCompFps) {}
+            }
+            if (!(srcFps > 0)) srcFps = parseNumberOrDefault(tw.frameRate, 23.976);
+            try { frameRateProp.setValue(srcFps); } catch (e1) {}
+        }
+
+        // 2) Motion Estimator: higher = better warping quality (4 = best).
+        var estimatorProp = findPropertyByNameTokens(eff, ["motion", "estimator"]);
+        if (estimatorProp) {
+            try { estimatorProp.setValue(Math.max(1, Math.min(4, Math.round(parseNumberOrDefault(tw.motionEstimator, 4))))); } catch (eEst) {}
+        }
+
+        // 3) Speed mode + memory quality switch (only where the installed
+        //    Twixtor build exposes them).
+        var remapModeProp = findPropertyByNameTokens(eff, ["time", "remap", "mode"]);
+        if (remapModeProp) {
+            try { remapModeProp.setValue(1); } catch (eRemapMode) {}
+        }
+        var memoryProp = findPropertyByNameTokens(eff, ["plenty", "memory"]);
+        if (memoryProp) {
+            try { memoryProp.setValue(1); } catch (eMem) {}
         }
 
         var speedProp = findPropertyByNameTokens(eff, ["speed"]);
@@ -4255,23 +4197,6 @@ var BipinStudioCore = (function () {
         return n.indexOf(token) !== -1;
     }
 
-    function ensureEffectByCandidates(layer, token, candidates) {
-        var fx = layer.property("ADBE Effect Parade");
-        if (!fx) return false;
-
-        for (var i = 1; i <= fx.numProperties; i++) {
-            if (effectNameContains(fx.property(i), token)) return true;
-        }
-
-        for (var c = 0; c < candidates.length; c++) {
-            try {
-                var added = fx.addProperty(candidates[c]);
-                if (added) return true;
-            } catch (eAdd) {}
-        }
-        return false;
-    }
-
     function getEffectsByToken(layer, token) {
         var out = [];
         var fx = layer.property("ADBE Effect Parade");
@@ -4414,13 +4339,6 @@ var BipinStudioCore = (function () {
     var flacWindowRef = null;
     var exportWindowRef = null;
     var fastPasteWindowRef = null;
-
-    function openDropifyAndFocusSearch() {
-        openDropifyWindow();
-        try {
-            if (dropifySearchEditRef) dropifySearchEditRef.active = true;
-        } catch (eFocus) {}
-    }
 
     function openMP3Window() {
         if (mp3WindowRef) {
@@ -8349,12 +8267,6 @@ var BipinStudioCore = (function () {
             return [sel];
         }
 
-        function getFirstSelection(list) {
-            if (!list || !list.selection) return null;
-            var selArr = toArraySelection(list.selection);
-            return selArr.length > 0 ? selArr[0] : null;
-        }
-
         function uniquePushPath(arr, pathValue) {
             if (!pathValue) return;
             var key = normalizePathKey(pathValue);
@@ -10882,6 +10794,68 @@ var BipinStudioCore = (function () {
         dlg.show();
     }
 
+    function buildRemapPixelKeepSet(filePath, srcFrameDur) {
+        // True pixel-level dead-frame detection via ffmpeg mpdecimate with
+        // strict thresholds (only genuinely near-identical frames are
+        // dropped; encoder-noise duplicates included). The kept-frame list
+        // comes back through framemd5 with -copyts: the pts column of each
+        // surviving frame is its original frame index (scaled by tb).
+        try {
+            var ff = resolveFFmpegExecutable();
+            if (!ff) return null;
+            var tmpPath = Folder.temp.fsName + '\\bipin_remap_keep_' + (new Date().getTime()) + '.txt';
+            try {
+                system.callSystem(
+                    'cmd.exe /d /s /c ""' + ff + '" -y -copyts -i "' + filePath +
+                    '" -vf "mpdecimate=hi=1920:lo=480:frac=0.02:max=15" -f framemd5 "' +
+                    tmpPath + '" 2>&1"'
+                );
+            } catch (eRun) {}
+            var mf = new File(tmpPath);
+            if (!mf.exists || mf.length < 100) return null;
+            var out = "";
+            try {
+                mf.encoding = 'UTF-8';
+                if (mf.open('r')) { out = mf.read(); mf.close(); }
+            } catch (eRead) { out = ""; }
+            try { mf.remove(); } catch (eRm) {}
+            if (!out || out.indexOf(",") < 0) return null;
+
+            var lines = String(out).replace(/\r/g, "\n").split("\n");
+            var tbSec = 0;
+            var keep = {};
+            var keptCount = 0;
+            for (var i = 0; i < lines.length; i++) {
+                var ln = trimString(lines[i]);
+                if (!ln) continue;
+                if (ln.indexOf("#tb 0:") === 0) {
+                    var tbParts = trimString(ln.substring(6)).split("/");
+                    var tbn = parseFloat(tbParts[0]), tbd = parseFloat(tbParts[1]);
+                    if (tbn > 0 && tbd > 0) tbSec = tbn / tbd;
+                    continue;
+                }
+                if (ln.charAt(0) === "#") continue;
+                var parts = ln.split(",");
+                if (parts.length < 6) continue;
+                var streamId = trimString(parts[0]);
+                if (streamId !== "0") continue;
+                var pts = parseInt(trimString(parts[2]), 10);
+                if (isNaN(pts)) continue;
+                var idx;
+                if (srcFrameDur > 0 && tbSec > 0) {
+                    idx = Math.round((pts * tbSec) / srcFrameDur);
+                } else {
+                    idx = pts;
+                }
+                if (keep[idx] === undefined) { keep[idx] = true; keptCount++; }
+            }
+            if (keptCount < 2) return null;
+            return { keep: keep, total: keptCount, dead: -1 };
+        } catch (ePix) {
+            return null;
+        }
+    }
+
     function addPerFrameTimeRemapToSelectedLayers() {
         var comp = getActiveComp();
         if (!comp) return;
@@ -10905,16 +10879,19 @@ var BipinStudioCore = (function () {
 
         if (estimatedKeys > 2500) {
             if (!confirm(
-                "This will create approximately " + estimatedKeys +
-                " Time Remap keyframes.\n\nContinue?"
+                "This will analyze approximately " + estimatedKeys +
+                " frames per selected layer.\n\nContinue?"
             )) {
                 return;
             }
         }
 
         var converted = 0;
+        var totalDead = 0;
+        var report = [];
         var skipped = [];
-        app.beginUndoGroup("Per-Frame Time Remap");
+        var pixelCache = {};
+        app.beginUndoGroup("Per-Frame Time Remap (clean dead frames)");
         try {
             for (var i = 0; i < layers.length; i++) {
                 var layer = layers[i];
@@ -10951,6 +10928,33 @@ var BipinStudioCore = (function () {
 
                     var startTime = layer.inPoint;
                     var outTime = layer.outPoint;
+
+                    // Source frame duration: identical displayed source frames
+                    // (dead frames) are detected by quantizing remap values to
+                    // source-frame indices.
+                    var srcFrameDur = 0;
+                    try {
+                        if (layer.source && layer.source.frameDuration > 0) {
+                            srcFrameDur = layer.source.frameDuration;
+                        }
+                    } catch (eSrcFd) {}
+
+                    // True pixel-level dead-frame analysis (framemd5), cached
+                    // per source file across layers.
+                    var srcFilePath = "";
+                    try {
+                        if (layer.source && layer.source.file) {
+                            srcFilePath = String(layer.source.file.fsName || "");
+                        }
+                    } catch (eSrcFilePath) {}
+                    var pixelSet = null;
+                    if (srcFilePath !== "") {
+                        if (pixelCache[srcFilePath] === undefined) {
+                            pixelCache[srcFilePath] = buildRemapPixelKeepSet(srcFilePath, srcFrameDur);
+                        }
+                        pixelSet = pixelCache[srcFilePath];
+                    }
+
                     var frameCount = Math.max(
                         1,
                         Math.ceil(((outTime - startTime) / frameDuration) - 0.000001)
@@ -10985,16 +10989,94 @@ var BipinStudioCore = (function () {
                         }
                     } catch (eClearRemapExpression) {}
 
-                    for (var k = remap.numKeys; k >= 1; k--) {
-                        try { remap.removeKey(k); } catch (eRemoveRemapKey) {}
-                    }
-
+                    // --- Dead-frame cleanup ---------------------------------
+                    // Two detectors, combined:
+                    //  a) timing: runs of the same displayed source frame
+                    //     (cadence duplicates from stretch/hold/remap),
+                    //  b) pixels: decoded frames identical to a neighbour
+                    //     (true dead frames inside the file itself).
+                    var kept = [];
+                    var lastIdx = null;
+                    var deadPixels = 0;
+                    var deadTiming = 0;
                     for (var s = 0; s < samples.length; s++) {
-                        remap.setValueAtTime(samples[s].time, samples[s].value);
+                        var v = samples[s].value;
+                        var idx;
+                        if (srcFrameDur > 0) {
+                            idx = Math.floor((v / srcFrameDur) + 0.0005);
+                        } else {
+                            idx = Math.round(v * 100000);
+                        }
+                        var timingDead = (lastIdx !== null && idx === lastIdx);
+                        var pixelDead = !!pixelSet && (srcFrameDur > 0) && (pixelSet.keep[idx] === undefined);
+                        if (!timingDead && !pixelDead) {
+                            kept.push(samples[s]);
+                            lastIdx = idx;
+                        } else if (timingDead) {
+                            deadTiming++;
+                        } else {
+                            deadPixels++;
+                        }
+                    }
+                    var dead = samples.length - kept.length;
+
+                    // Even re-spacing: distribute the surviving unique frames
+                    // uniformly across the layer span for a smooth, regular flow.
+                    var times = [];
+                    var values = [];
+                    var n = kept.length;
+                    for (var k2 = 0; k2 < n; k2++) {
+                        times.push(startTime + (((outTime - startTime) * k2) / n));
+                        values.push(kept[k2].value);
                     }
 
-                    // Hold interpolation exposes every mapped source frame as
-                    // an independent timeline key for dead-frame cleanup.
+                    // Rebuild keys exactly, without ever emptying the property
+                    // (After Effects rejects writes on an emptied Time Remap:
+                    // "property or a parent property is hidden").
+                    // 1) Reduce to a single key - the property never hits zero.
+                    var keptKeyTime = null;
+                    while (remap.numKeys > 1) {
+                        try { remap.removeKey(remap.numKeys); } catch (eTrimKeys) { break; }
+                    }
+                    if (remap.numKeys === 1) {
+                        try { keptKeyTime = remap.keyTime(1); } catch (eKeepTime) {}
+                    }
+
+                    // 2) Write the new set: atomic batch first, per-key fallback.
+                    var wrote = false;
+                    try {
+                        if (times.length && remap.setValuesAtTimes) {
+                            remap.setValuesAtTimes(times, values);
+                            wrote = true;
+                        }
+                    } catch (eBatchRemap) { wrote = false; }
+                    if (!wrote) {
+                        for (var s2 = 0; s2 < times.length; s2++) {
+                            remap.setValueAtTime(times[s2], values[s2]);
+                        }
+                    }
+
+                    // 3) Drop the spared key if our first time did not merge
+                    //    with it (it normally sits at inPoint and merges).
+                    if (keptKeyTime !== null) {
+                        var mergedKey = false;
+                        for (var q = 0; q < times.length; q++) {
+                            if (Math.abs(times[q] - keptKeyTime) < 0.00005) { mergedKey = true; break; }
+                        }
+                        if (!mergedKey) {
+                            for (var rk = remap.numKeys; rk >= 1; rk--) {
+                                var kt = 0;
+                                try { kt = remap.keyTime(rk); } catch (eKeyTime) { continue; }
+                                if (Math.abs(kt - keptKeyTime) < 0.00005) {
+                                    try { remap.removeKey(rk); } catch (eRemoveRemapKey) {}
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
+                    // Hold interpolation: every surviving frame is an
+                    // independent, evenly spaced display step.
                     for (var ki = 1; ki <= remap.numKeys; ki++) {
                         try {
                             remap.setInterpolationTypeAtKey(
@@ -11004,6 +11086,14 @@ var BipinStudioCore = (function () {
                             );
                         } catch (eHoldKey) {}
                     }
+
+                    report.push(
+                        layerName + ": " + samples.length + " frames, " +
+                        dead + " dead removed (" + deadPixels + " pixel-identical, " +
+                        deadTiming + " timing), " + remap.numKeys + " even keys" +
+                        (pixelSet ? "" : " [pixels unavailable - timing only]")
+                    );
+                    totalDead += dead;
                     converted++;
                 } catch (eLayerRemap) {
                     skipped.push(layerName + " (" + eLayerRemap.toString() + ")");
@@ -11015,11 +11105,12 @@ var BipinStudioCore = (function () {
 
         if (converted === 0) {
             alert("No selected layer could be converted to per-frame Time Remap.");
-        } else if (skipped.length > 0) {
-            alert(
-                "Per-frame Time Remap added to " + converted + " layer(s).\n\nSkipped:\n" +
-                skipped.join("\n")
-            );
+        } else {
+            var msg = "Per-frame Remap done on " + converted + " layer(s).\n" +
+                "Dead frames removed: " + totalDead + ". Survivors evenly re-spaced.\n\n" +
+                report.join("\n");
+            if (skipped.length > 0) msg += "\n\nSkipped:\n" + skipped.join("\n");
+            alert(msg);
         }
     }
 
@@ -12145,61 +12236,6 @@ var BipinStudioCore = (function () {
         var compactGridRows = [];
         var anchorButtons = [];
         var currentSolidColor = [0, 0, 0]; // default black
-
-        function getSolidReferenceSettings(ref, comp) {
-            var settings = {
-                width: comp.width,
-                height: comp.height,
-                pixelAspect: comp.pixelAspect
-            };
-            if (!ref) return settings;
-
-            try {
-                if (ref.source && ref.source.width && ref.source.height) {
-                    settings.width = ref.source.width;
-                    settings.height = ref.source.height;
-                    if (ref.source.pixelAspect) settings.pixelAspect = ref.source.pixelAspect;
-                } else if (ref.sourceRectAtTime) {
-                    var rect = ref.sourceRectAtTime(comp.time, false);
-                    if (rect && rect.width > 0 && rect.height > 0) {
-                        settings.width = Math.max(4, Math.round(rect.width));
-                        settings.height = Math.max(4, Math.round(rect.height));
-                    }
-                }
-            } catch (eReferenceSize) {}
-
-            return settings;
-        }
-
-        function copyReferenceTransformValues(ref, target) {
-            if (!ref || !target) return;
-            try { target.threeDLayer = !!ref.threeDLayer; } catch (e3D) {}
-
-            var sourceTransform = null;
-            var targetTransform = null;
-            try { sourceTransform = ref.property("ADBE Transform Group"); } catch (eSourceTransform) {}
-            try { targetTransform = target.property("ADBE Transform Group"); } catch (eTargetTransform) {}
-            if (!sourceTransform || !targetTransform) return;
-
-            var propertyNames = [
-                "ADBE Anchor Point",
-                "ADBE Position",
-                "ADBE Scale",
-                "ADBE Rotate Z",
-                "ADBE Orientation",
-                "ADBE Rotate X",
-                "ADBE Rotate Y"
-            ];
-            for (var i = 0; i < propertyNames.length; i++) {
-                try {
-                    var sourceProp = sourceTransform.property(propertyNames[i]);
-                    var targetProp = targetTransform.property(propertyNames[i]);
-                    if (sourceProp && targetProp) {
-                        targetProp.setValue(clonePropertyValue(sourceProp.value));
-                    }
-                } catch (eCopyTransformValue) {}
-            }
-        }
 
         var header = root.add("group");
         header.orientation = "column";
@@ -13970,7 +14006,7 @@ var BipinStudioCore = (function () {
                 else if(axis==="top")p[1]+=0-b.top;
                 else if(axis==="vcenter")p[1]+=x.comp.height/2-(b.top+b.bottom)/2;
                 else if(axis==="bottom")p[1]+=x.comp.height-b.bottom;
-                b.prop.setValue(p);
+                if(b.prop.numKeys>0)b.prop.setValueAtTime(x.comp.time,p);else b.prop.setValue(p);
             }
             return bsResult(true,"Layers aligned.");
         }catch(e){return bsResult(false,"Align failed: "+e.toString());}finally{app.endUndoGroup();}
@@ -13996,8 +14032,10 @@ var BipinStudioCore = (function () {
         try{var changed=0;
             for(var i=0;i<x.layers.length;i++){var layer=x.layers[i], props=getTargetPropertiesForLayer(layer), times=collectSelectedKeyTimesFromProperties(props), selected=times.length>=2, a=0,b=0;
                 if(selected){times.sort(function(q,w){return q-w;});a=times[0];b=times[times.length-1];}
-                for(var j=0;j<props.length;j++){var o=selected?{selectedOnly:false,mapFromStart:a,mapFromEnd:b,rangeStart:a,rangeEnd:b}:{selectedOnly:false};
-                    if(easedOnly){var idx=selected?collectEasedKeyIndices(props[j],a,b):collectEasedKeyIndices(props[j]);if(!idx||!idx.length)continue;o.includeKeyIndices=idx;}
+                for(var j=0;j<props.length;j++){var o=selected?{selectedOnly:false,mapFromStart:a,mapFromEnd:b,rangeStart:a,rangeEnd:b}:{selectedOnly:false,visibleOnly:true};
+                    if(easedOnly){var idx=selected?collectEasedKeyIndices(props[j],a,b):collectEasedKeyIndices(props[j]);if(!idx||!idx.length)continue;
+                        if(!selected){var vis=[],vi;for(vi=0;vi<idx.length;vi++){var tkv=0;try{tkv=props[j].keyTime(idx[vi]);}catch(eKv2){continue;}if(tkv>=layer.inPoint-1e-6&&tkv<=layer.outPoint+1e-6)vis.push(idx[vi]);}if(vis.length<2)continue;idx=vis;}
+                        o.includeKeyIndices=idx;}
                     if(stretchPropertyKeysToLayerBounds(layer,props[j],o))changed++;
                 }}
             return bsResult(changed>0,changed?"Stretched "+changed+" propert"+(changed===1?"y":"ies")+".":"No eligible keyframes found.");
@@ -14090,11 +14128,133 @@ var BipinStudioCore = (function () {
             return bsResult(changed>0,message,{changed:changed,locked:locked,skipped:skipped});
         }catch(e){return bsResult(false,"Trim failed: "+e.toString());}finally{app.endUndoGroup();}
     }
-    function bsSplit(){var x=bsSelectedLayers();if(!x)return bsResult(false,"Select one or more layers.");app.beginUndoGroup("Bipin Studio — Split");try{for(var i=0;i<x.layers.length;i++)x.layers[i].splitLayer(x.comp.time);return bsResult(true,"Layers split.");}catch(e){return bsResult(false,"Split failed: "+e.toString());}finally{app.endUndoGroup();}}
+    function bsSplit(){var x=bsSelectedLayers();if(!x)return bsResult(false,"Select one or more layers.");app.beginUndoGroup("Bipin Studio - Split");try{var t=x.comp.time,fd=x.comp.frameDuration,ok=0,skip=0;for(var i=0;i<x.layers.length;i++){var l=x.layers[i],inP=0,outP=0;try{inP=l.inPoint;outP=l.outPoint;}catch(eB){skip++;continue;}if(t<=inP+fd*0.01||t>=outP-fd*0.01){skip++;continue;}l.splitLayer(t);ok++;}if(!ok)return bsResult(false,"The playhead must be inside the selected layer(s) to split - right now it is at the edge or outside.");return bsResult(true,"Split "+ok+" layer(s)."+(skip?(" Skipped "+skip+" at the edge."):""));}catch(e){return bsResult(false,"Split failed: "+e.toString());}finally{app.endUndoGroup();}}
     function bsDuplicate(){var x=bsSelectedLayers();if(!x)return bsResult(false,"Select one or more layers.");app.beginUndoGroup("Bipin Studio — Duplicate");try{for(var i=0;i<x.layers.length;i++)x.layers[i].duplicate();return bsResult(true,"Layers duplicated.");}catch(e){return bsResult(false,"Duplicate failed: "+e.toString());}finally{app.endUndoGroup();}}
-    function bsMarker(){var comp=getActiveComp();if(!comp)return bsResult(false,"Select a composition.");try{addManualMarkersAtCurrentTime(comp,comp.selectedLayers||[]);return bsResult(true,"Marker added.");}catch(e){return bsResult(false,"Marker failed: "+e.toString());}}
+    function bsMarker(layerMode){var comp=getActiveComp();if(!comp)return bsResult(false,"Select a composition.");try{var mp=comp.markerProperty;if(layerMode||!mp){addManualMarkersAtCurrentTime(comp,comp.selectedLayers||[]);return bsResult(true,"Layer marker added.");}app.beginUndoGroup("Bipin Studio - Marker");mp.setValueAtTime(comp.time,new MarkerValue("Marker"));app.endUndoGroup();return bsResult(true,"Composition marker added.");}catch(e){return bsResult(false,"Marker failed: "+e.toString());}}
 
-    function bsCenter(){var x=bsSelectedLayers();if(!x)return bsResult(false,"Select one or more layers.");app.beginUndoGroup("Bipin Studio — Center");try{for(var i=0;i<x.layers.length;i++){var p=x.layers[i].property("ADBE Transform Group").property("ADBE Position"),v=p.value;p.setValue(v.length>2?[x.comp.width/2,x.comp.height/2,v[2]]:[x.comp.width/2,x.comp.height/2]);}return bsResult(true,"Layers centered.");}catch(e){return bsResult(false,"Center failed: "+e.toString());}finally{app.endUndoGroup();}}
+    function bsFitToPlayhead(payload){
+        var comp=getActiveComp();
+        if(!comp)return bsResult(false,"Select a composition.");
+        var layers=getSelectedLayers(comp);
+        if(!layers||!layers.length)return bsResult(false,"Select one or more layers.");
+        var fit=(payload&&payload.fit)||{};
+        var f=Math.max(0,Math.min(0.9,(Number(fit.normalPct)||40)/100));
+        var smooth=fit.smooth||"pixel";
+        var snap=fit.snap!==false;
+        var p=comp.time;
+        app.beginUndoGroup("Bipin Studio - Fit to Playhead");
+        var ok=0,fails=[],modes={};
+        try{
+            for(var i=0;i<layers.length;i++){
+                var r=fitLayerToPlayhead(comp,layers[i],p,f,smooth,snap);
+                if(r.ok){ok++;modes[r.mode||"fit"]=(modes[r.mode||"fit"]||0)+1;}else fails.push(layers[i].name+": "+r.reason);
+            }
+        }finally{app.endUndoGroup();}
+        if(!ok)return bsResult(false,fails.length?fails[0]:"Nothing to fit.");
+        var mt=[];for(var mk in modes)mt.push(mk+" x"+modes[mk]);
+        return bsResult(true,"Fitted "+ok+" layer(s) to the playhead ("+mt.join(", ")+")."+(fails.length?(" Skipped "+fails.length+"."):""));
+    }
+
+    function fitLayerToPlayhead(comp,layer,p,f,smooth,snap){
+        var fd=comp.frameDuration;
+        var t0=layer.inPoint,T=p-t0;
+        if(T<=fd*0.5)return{ok:false,reason:"playhead is at or before the in-point"};
+        var out0=layer.outPoint;
+        var stretchPct=100;try{stretchPct=Number(layer.stretch)||100;}catch(e0){}
+        if(stretchPct<=0)stretchPct=100;
+        var curDur=out0-t0;
+        if(curDur<=0)return{ok:false,reason:"no duration"};
+        var S=curDur*100/stretchPct;
+        var r=S/T;
+        try{layer.outPoint=p;}catch(eOP0){}
+        if(smooth==="twixtor"&&r<0.999){
+            var feasT=(r-0.525)/0.475;var linearT=feasT<=0;
+            var fEffT=linearT?0:Math.min(f,feasT);
+            var sT=linearT?r:(2*(r-fEffT)/(1-fEffT)-1);if(!linearT&&sT<0.05)sT=0.05;
+            var tw=getOrAddTwixtorEffect(layer);
+            if(tw){
+                var sp=findPropertyByNameTokens(tw,["speed"]);
+                if(sp){
+                    try{clearAllKeys(sp);}catch(e3){}
+                    var N=8,k;
+                    for(k=0;k<=N;k++){
+                        var u=k/N,spd;
+                        if(linearT)spd=r;
+                        else if(u<=fEffT)spd=1;
+                        else{var v=(u-fEffT)/(1-fEffT);spd=1-(1-sT)*(v*v*(3-2*v));}
+                        try{sp.setValueAtTime(t0+u*T,spd*100);}catch(e4){}
+                    }
+                    if(sp.numKeys>0){
+                        try{for(k=1;k<=sp.numKeys;k++)sp.setInterpolationTypeAtKey(k,KeyframeInterpolationType.LINEAR,KeyframeInterpolationType.LINEAR);}catch(e5){}
+                        if(snap){try{layer.outPoint=p;}catch(eS2){}}
+                        return{ok:true,mode:"twixtor"};
+                    }
+                }
+            }
+            smooth="pixel";
+        }
+        var rampOK=false,weEnabled=false;
+        try{
+            if(layer.canSetTimeRemapEnabled!==false){
+                if(!layer.timeRemapEnabled){layer.timeRemapEnabled=true;weEnabled=true;}
+                var remap=layer.property("ADBE Time Remapping");
+                if(remap){
+                    try{remap.expression="";}catch(eX){}
+                    var A0=Number(remap.valueAtTime(t0,false));
+                    var A1=Number(remap.valueAtTime(out0,false));
+                    if(!isFinite(A0))A0=0;
+                    if(!isFinite(A1))A1=A0+S;
+                    var srcMax=1e9;try{if(layer.source&&layer.source.duration)srcMax=layer.source.duration;}catch(eSm){}
+                    if(A0<0)A0=0;
+                    if(A1>srcMax)A1=srcMax;
+                    var span=A1-A0;
+                    if(span>fd*0.5){
+                        var rw=span/T;
+                        var feas=(rw-0.525)/0.475;var linear=rw>=0.999||feas<=0;
+                        var fE=linear?0:Math.min(f,feas);
+                        var sR=linear?1:(2*(rw-fE)/(1-fE)-1);if(!linear&&sR<0.05)sR=0.05;
+                        var kt=[],kv=[],raw=[],k2,u2,pos,v2;
+                        for(k2=0;k2<=8;k2++){
+                            u2=k2/8;
+                            if(linear)pos=u2;
+                            else if(u2<=fE)pos=u2;
+                            else{v2=(u2-fE)/(1-fE);pos=fE+(1-fE)*(v2-(1-sR)*(v2*v2*v2-v2*v2*v2*v2/2));}
+                            raw.push(pos);kt.push(t0+u2*T);
+                        }
+                        var P1=raw[raw.length-1];if(!(P1>1e-6)){P1=1;}
+                        for(k2=0;k2<=8;k2++){kv.push(A0+span*(raw[k2]/P1));}
+                        try{remap.setValuesAtTimes(kt,kv);}catch(eB1){}
+                        if(remap.numKeys<2){for(k2=0;k2<kt.length;k2++){try{remap.setValueAtTime(kt[k2],kv[k2]);}catch(e8){}}}
+                        var hits=0,kq;
+                        for(k2=remap.numKeys;k2>=1;k2--){
+                            var ktv=0;try{ktv=Number(remap.keyTime(k2))||0;}catch(eKt){continue;}
+                            var mine=false;
+                            for(kq=0;kq<kt.length;kq++){if(Math.abs(ktv-kt[kq])<1e-4){mine=true;break;}}
+                            if(mine)hits++;
+                            else if(remap.numKeys>2){try{remap.removeKey(k2);}catch(eRk){}}
+                        }
+                        if(hits>=3){
+                            try{for(k2=1;k2<=remap.numKeys;k2++)remap.setInterpolationTypeAtKey(k2,KeyframeInterpolationType.LINEAR,KeyframeInterpolationType.LINEAR);}catch(e9){}
+                            rampOK=true;
+                        }
+                    }
+                }
+            }
+        }catch(eRamp){}
+        if(!rampOK){
+            if(weEnabled){try{layer.timeRemapEnabled=false;}catch(eOff){}}
+            try{layer.stretch=100/r;}catch(eFB){}
+        }
+        if(smooth==="pixel"){
+            try{layer.frameBlending=true;}catch(eA){}
+            try{layer.frameBlendingType=FrameBlendingType.PIXEL_MOTION;}catch(eB){}
+            try{comp.frameBlending=true;}catch(eC){}
+        }
+        if(snap){try{layer.outPoint=p;}catch(eF){}}
+        return{ok:true,mode:rampOK?"remap":"uniform"};
+    }
+
+    function bsCenter(){var x=bsSelectedLayers();if(!x)return bsResult(false,"Select one or more layers.");app.beginUndoGroup("Bipin Studio - Center");try{for(var i=0;i<x.layers.length;i++){var p=x.layers[i].property("ADBE Transform Group").property("ADBE Position"),v=p.value,nv=v.length>2?[x.comp.width/2,x.comp.height/2,v[2]]:[x.comp.width/2,x.comp.height/2];if(p.numKeys>0)p.setValueAtTime(x.comp.time,nv);else p.setValue(nv);}return bsResult(true,"Layers centered.");}catch(e){return bsResult(false,"Center failed: "+e.toString());}finally{app.endUndoGroup();}}
     function bsCleanup(){var c=getActiveComp();if(!c)return bsResult(false,"Select a composition.");app.beginUndoGroup("Bipin Studio — Cleanup");try{runDeleteBySettings(c,toolSettings);return bsResult(true,"Cleanup complete.");}catch(e){return bsResult(false,"Cleanup failed: "+e.toString());}finally{app.endUndoGroup();}}
     function bsTracking(doTracking,p){var x=bsSelectedLayers();if(!x)return bsResult(false,"Select one or more layers.");app.beginUndoGroup("Bipin Studio — Tracking & Effects");try{var n=0,i;if(doTracking){for(i=0;i<x.layers.length;i++)if(applyTrackingOnTextLayer(x.comp,x.layers[i],Number(p.start===undefined||p.start===null?10:p.start),Number(p.end===undefined||p.end===null?0:p.end),Number(p.gap===undefined||p.gap===null?60:p.gap)))n++;}else{for(i=0;i<x.layers.length;i++)if(addWdlEffectsToLayer(x.layers[i]))n++;}return bsResult(n>0,n+(doTracking?" text layer(s) tracked.":" layer(s) styled."));}catch(e){return bsResult(false,"Tracking failed: "+e.toString());}finally{app.endUndoGroup();}}
     function bsNav(kind,next,useOut){var c=getActiveComp();if(!c)return bsResult(false,"Select a composition.");try{var t=c.time,best=null,i,v;if(kind==="marker"){var mp=c.markerProperty;for(i=1;mp&&i<=mp.numKeys;i++){v=mp.keyTime(i);if((next&&v>t)||(!next&&v<t)){if(best===null||(next?v<best:v>best))best=v;}}}else{for(i=1;i<=c.numLayers;i++){var l=c.layer(i);try{if(!l.enabled||l.guideLayer)continue;}catch(_e){}v=useOut?l.outPoint:l.inPoint;if((next&&v>t)||(!next&&v<t)){if(best===null||(next?v<best:v>best))best=v;}}}if(best!==null){c.time=best;return bsResult(true,"Playhead moved.");}return bsResult(false,"No adjacent point found.");}catch(e){return bsResult(false,"Navigation failed: "+e.toString());}}
@@ -14170,6 +14330,7 @@ var BipinStudioCore = (function () {
         try{
             var current=toolSettings||createDefaultSettings();
             var tw=incoming.twixtor||{},trim=incoming.playheadTrim||{},del=incoming.deleteOptions||{};
+            if(incoming.twixtor){
             current.twixtor.frameRate=parseNumberOrDefault(tw.frameRate,current.twixtor.frameRate);
             current.twixtor.enableCustomKeyframeAnimation=!!tw.enableCustomKeyframeAnimation;
             current.twixtor.speedPercent=parseNumberOrDefault(tw.speedPercent,current.twixtor.speedPercent);
@@ -14178,10 +14339,14 @@ var BipinStudioCore = (function () {
             current.twixtor.key14=parseNumberOrDefault(tw.key14,current.twixtor.key14);
             current.twixtor.key23=parseNumberOrDefault(tw.key23,current.twixtor.key23);
             current.twixtor.frameGap=Math.max(1,Math.round(parseNumberOrDefault(tw.frameGap,current.twixtor.frameGap)));
-            current.playheadTrim.framesEachSide=Math.max(1,Math.round(parseNumberOrDefault(trim.framesEachSide,current.playheadTrim.framesEachSide)));
+            current.twixtor.motionEstimator=Math.max(1,Math.min(4,Math.round(parseNumberOrDefault(tw.motionEstimator,current.twixtor.motionEstimator))));
+            }
+            if(incoming.playheadTrim){current.playheadTrim.framesEachSide=Math.max(1,Math.round(parseNumberOrDefault(trim.framesEachSide,current.playheadTrim.framesEachSide)));}
+            if(incoming.deleteOptions){
             current.deleteOptions.deleteMode=del.deleteMode==="Keys + Reset Values"?"Keys + Reset Values":"Keys Only";
             var flags=["position","scale","rotation","opacity","anchorPoint","effects","expression","parenting","trackMatte","timeRemap","motionTrackers","textAnimators","trackingAmount"];
             for(var i=0;i<flags.length;i++)current.deleteOptions[flags[i]]=!!del[flags[i]];
+            }
             toolSettings=current;
             return bsResult(true,"Tool settings saved.",{settings:toolSettings});
         }catch(e){return bsResult(false,"Could not save tool settings: "+e.toString());}
@@ -14528,6 +14693,40 @@ var BipinStudioCore = (function () {
         if(!f)return bsResult(false,"Subtitle selection cancelled.");
         return bsResult(true,"Subtitle selected.",{path:f.fsName});
     }
+    function bsExportTwixtorScan(p){
+        var comp=getActiveComp();
+        if(!comp)return bsResult(true,"",{count:0,names:[]});
+        var names=[];
+        for(var i=1;i<=comp.numLayers;i++){
+            var l=null;try{l=comp.layer(i);}catch(eL){continue;}
+            var fx=null;try{fx=l.property("ADBE Effect Parade");}catch(eF){continue;}
+            if(!fx)continue;
+            for(var j=1;j<=fx.numProperties;j++){
+                var e=fx.property(j),nm="";
+                try{nm=(String(e.name)+" "+String(e.matchName)).toLowerCase();}catch(eN){}
+                if(nm.indexOf("twixtor")>=0){var en=true;try{en=e.enabled!==false;}catch(eE){}if(en)names.push(l.name);break;}
+            }
+        }
+        return bsResult(true,names.length?(names.length+" Twixtor layer(s)"):"No Twixtor layers",{count:names.length,names:names});
+    }
+    function disableTwixtorEffects(comp){
+        var off=[];
+        for(var i=1;i<=comp.numLayers;i++){
+            var l=null;try{l=comp.layer(i);}catch(eL){continue;}
+            var fx=null;try{fx=l.property("ADBE Effect Parade");}catch(eF){continue;}
+            if(!fx)continue;
+            for(var j=1;j<=fx.numProperties;j++){
+                var e=fx.property(j),nm="";
+                try{nm=(String(e.name)+" "+String(e.matchName)).toLowerCase();}catch(eN){}
+                if(nm.indexOf("twixtor")>=0){try{if(e.enabled){e.enabled=false;off.push(e);}}catch(eD){}}
+            }
+        }
+        return off;
+    }
+    function restoreTwixtorEffects(list){
+        if(!list)return;
+        for(var i=0;i<list.length;i++){try{list[i].enabled=true;}catch(eR){}}
+    }
     function bsExportScale(resolution){
         if(resolution==="720")return"scale=1280:-2";
         if(resolution==="1080")return"scale=1920:-2";
@@ -14545,9 +14744,9 @@ var BipinStudioCore = (function () {
             var hevc=format==="hevc_mp4",av1=format==="av1_mp4"||format==="av1_webm";
             var codec=av1?"libsvtav1":(hevc?"libx265":"libx264"),audio=format==="av1_webm"?"libopus":"aac";
             command+='-map 0:v:0 -map 0:a? -c:v '+codec+' ';
-            if(av1){var acrf=p.quality==="small"?34:(p.quality==="high"?24:30);command+='-crf '+acrf+' -preset 8 ';}
+            if(av1){var acrf=Number(p.crf)>0?Math.round(Number(p.crf)):(p.quality==="small"?34:(p.quality==="high"?24:30));command+='-crf '+acrf+' -preset 8 ';}
             else if(p.rateControl==="crf"){
-                var crf=hevc?(p.quality==="small"?30:(p.quality==="high"?20:26)):(p.quality==="small"?28:(p.quality==="high"?18:23));
+                var crf=Number(p.crf)>0?Math.round(Number(p.crf)):(hevc?(p.quality==="small"?30:(p.quality==="high"?20:26)):(p.quality==="small"?28:(p.quality==="high"?18:23)));
                 command+='-crf '+crf+' -preset medium ';
             }else{
                 var bufferKbps=Math.max(maxVideoKbps*2,videoKbps*2);
@@ -14580,8 +14779,11 @@ var BipinStudioCore = (function () {
             var targets=collectSelectedVideoSources(comp);if(!targets||!targets.length)return bsResult(false,"Select a video layer first.");
             try{input=targets[0].file.fsName;label=targets[0].name;}catch(_e){}
         }else{
-            temp=new File(Folder.temp.fsName+"/BipinStudio_Comp_"+new Date().getTime()+".avi");
-            if(!renderCompositionForFFmpeg(comp,temp,function(){})){try{if(temp.exists)temp.remove();}catch(_e2){}return bsResult(false,"Composition render failed. Check the Render Queue.");}
+            var twOff=[];if(p.draftNoTwixtor){twOff=disableTwixtorEffects(comp);}
+            try{
+                temp=new File(Folder.temp.fsName+"/BipinStudio_Comp_"+new Date().getTime()+".avi");
+                if(!renderCompositionForFFmpeg(comp,temp,function(){})){try{if(temp.exists)temp.remove();}catch(_e2){}return bsResult(false,"Composition render failed. Check the Render Queue.");}
+            }finally{restoreTwixtorEffects(twOff);}
             input=temp.fsName;label=comp.name;
         }
         if(!input)return bsResult(false,"The selected source is unavailable.");
@@ -14931,7 +15133,7 @@ var BipinStudioCore = (function () {
     function bsDispatch(req){
         req=req||{};var a=String(req.action||""),p=req.payload||{},m=req.modifiers||{};
         try{
-            if(a==="ping")return bsResult(true,"Bipin Studio ready.",{version:"1.3.13"});
+            if(a==="ping")return bsResult(true,"Bipin Studio ready.",{version:"1.4.0"});
             if(a==="anchor")return bsAnchor(p.h,p.v);
             if(a==="align")return bsAlign(p.axis);
             if(a==="null"||a==="text"||a==="adjustment"||a==="camera"||a==="solid")return bsCreate(a);
@@ -14983,9 +15185,11 @@ var BipinStudioCore = (function () {
             if(a==="export.info")return bsExportInfo(p);
             if(a==="export.browse")return bsExportBrowse(p);
             if(a==="export.subtitle")return bsExportSubtitle();
+            if(a==="export.twixtorScan")return bsExportTwixtorScan(p);
             if(a==="export.run")return bsExportRun(p);
             if(a==="beat") {openBeatMarkProWindow();return bsResult(true,"Beat Marker opened.");}
-            if(a==="twixtor"){var tc=getActiveComp();if(!tc)return bsResult(false,"Select a composition.");app.beginUndoGroup("Bipin Studio — Twixtor");try{runTwixtorOnSelection(tc,toolSettings);return bsResult(true,"Twixtor applied.");}finally{app.endUndoGroup();}}
+            if(a==="twixtor"){var tc=getActiveComp();if(!tc)return bsResult(false,"Select a composition.");var twUse=toolSettings;try{if(p&&(isFinite(Number(p.key14))||isFinite(Number(p.key23))||isFinite(Number(p.frameGap)))){twUse={};for(var tk in toolSettings)twUse[tk]=toolSettings[tk];twUse.twixtor={};for(var tk2 in toolSettings.twixtor)twUse.twixtor[tk2]=toolSettings.twixtor[tk2];if(isFinite(Number(p.key14)))twUse.twixtor.key14=Number(p.key14);if(isFinite(Number(p.key23)))twUse.twixtor.key23=Number(p.key23);if(isFinite(Number(p.frameGap)))twUse.twixtor.frameGap=Number(p.frameGap);}}catch(eTwMerge){}app.beginUndoGroup("Bipin Studio - Twixtor");try{runTwixtorOnSelection(tc,twUse);return bsResult(true,"Twixtor applied.");}finally{app.endUndoGroup();}}
+            if(a==="fitplay")return bsFitToPlayhead(p);
             if(a==="timeremap"){addPerFrameTimeRemapToSelectedLayers();return bsResult(true,"Time Remap processed.");}
             if(a==="freeze"){openFreezeFrameWindow();return bsResult(true,"Freeze opened.");}
             if(a==="mp3"){openMP3Window();return bsResult(true,"MP3 tool opened.");}
@@ -15022,7 +15226,7 @@ var BipinStudioCore = (function () {
             if(a==="trim.left"||a==="trim.right")return bsTrim(a.split(".")[1]);
             if(a==="split")return bsSplit();
             if(a==="duplicate")return bsDuplicate();
-            if(a==="marker")return bsMarker();
+            if(a==="marker")return bsMarker(!!m.shift);
             if(a==="center")return bsCenter();
             if(a==="cleanup")return bsCleanup();
             if(a==="tracking")return bsTracking(!!m.shift,p);
